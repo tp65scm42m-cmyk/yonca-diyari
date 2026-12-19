@@ -1,6 +1,6 @@
 /* Yonca Diyarı: Paralel Evren — çevrimdışı oynama için önbellek */
-const CACHE = 'yonca-diyari-v42';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'yonca-diyari-v43';
+const CORE = ['./index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -20,10 +20,14 @@ self.addEventListener('fetch', e => {
   const html = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (html) {
     // Önce ağ: güncelleme varsa hemen gelsin; internet yoksa önbellekteki oyun açılsın.
+    // Her sayfa kendi adresiyle saklanır (ana oyun ve /pe2/ birbirine karışmaz).
+    const u = new URL(req.url); u.search = ''; u.hash = '';
+    if (u.pathname.endsWith('/')) u.pathname += 'index.html';
+    const key = u.href;
     e.respondWith(
       fetch(req)
-        .then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })
-        .catch(() => caches.match('./index.html'))
+        .then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(key, cp)); } return res; })
+        .catch(() => caches.match(key))
     );
     return;
   }
