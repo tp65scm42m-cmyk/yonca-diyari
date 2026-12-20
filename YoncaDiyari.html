@@ -632,7 +632,7 @@ const CU=[
  {n:'Çiftçi Hasan',skin:'#d99a6c',top:'#a33a2a',pants:'#3a5a8a',boot:'#5a3a1e',acc:'#e8c070',glove:'#5a3a1e',hat:'#d8b060',hg:'cap',beard:'#cfcfcf'},
  {n:'Ressam Lale',skin:'#f3c9a6',top:'#9b6cff',pants:'#2b2420',boot:'#2b2420',acc:'#ffd23f',glove:'#f3c9a6',hat:'#e4572e',hg:'scarf'},
  {n:'Bekçi Ziya',skin:'#c98a5e',top:'#2b3a4a',pants:'#1d2430',boot:'#111',acc:'#f4c430',glove:'#111',hat:'#1d2430',hg:'cap',beard:'#3a2618'},
- {n:'Yardımcı Efe',skin:'#e8b48a',top:'#4f9a3a',pants:'#3a5a8a',boot:'#5a3a20',acc:'#f4c430',glove:'#e8b48a',hat:'#e8c060',hg:'cap'}];
+ {n:'Yardımcı Efe',skin:'#e6b28c',top:'#a9c6ea',pants:'#3a4a66',boot:'#4a3424',acc:'#86a9d6',glove:'#e6b28c',hair:'#2a1c15',beard:'#2a1c15',hg:'buzz',collar:'#c4daf4'}];
 const FLR=8;
 const xpNeed=l=>l<=12?[0,0,12,35,70,120,190,280,400,550,720,920,1150][l]:1150+(l-12)*280;
 const plotCost=()=>20+(S.nPlots-8)*15,capCost=()=>60+(S.cap-60)/25*60,slotCost=k=>S.bld[k].slots*50;
@@ -894,6 +894,7 @@ function person(c,x,y,cu,dir=1,st=0,sc=1){const C=CU[cu],d=P(c);c.save();c.trans
  d.f(C.top);d.ro(-7.6,-34,15.2,19,5);
  if(C.armor){d.f(C.acc);d.ro(-5.4,-31,10.8,9,2.5);d.f('rgba(255,255,255,.35)');d.r(-4,-30,3,7,1)}else{d.f(C.acc);d.r(-.8,-33,1.6,16,.8);d.f('rgba(255,255,255,.2)');d.r(-6,-32,3,12,1.5)}
  d.f('#2b2420');d.r(-7.6,-18,15.2,2.8,1);d.f(C.acc);d.ro(-1.8,-18.4,3.6,3.6,.8);
+ if(C.collar){d.f(C.collar);d.poly(-4.6,-34,-.4,-34,-1.6,-30.2);d.poly(4.6,-34,.4,-34,1.6,-30.2);d.f(C.skin);d.poly(-1.4,-34,1.4,-34,0,-31.2);d.f('#f4f7fb');for(const yy of[-29,-25.6,-22.2])d.e(0,yy,.8,.8)}
  d.f(C.acc);d.eo(-7.2,-32,3.2,2.4);d.eo(7.2,-32,3.2,2.4);
  d.f(C.top);d.eo(-9,-25+k*.3,2.7,6.6,.15);d.eo(9,-25-k*.3,2.7,6.6,-.15);d.f(C.glove);d.eo(-9.6,-18+k*.3,2.4,2.4);d.eo(9.6,-18-k*.3,2.4,2.4);
  if(C.hg==='hood'){d.f(C.hat);d.eo(0,-40,8.6,9)}
@@ -913,6 +914,9 @@ function person(c,x,y,cu,dir=1,st=0,sc=1){const C=CU[cu],d=P(c);c.save();c.trans
  case'bob':eyes();smile();d.s('#2b2420',1.1);c.strokeRect(-5,-42.4,4.6,3.6);c.strokeRect(.4,-42.4,4.6,3.6);d.l(-.4,-41.2,.4,-41.2);d.l(-5,-41.4,-6.8,-42);d.l(5,-41.4,6.8,-42);d.s(OL,1.1);
   d.f(C.hair);c.beginPath();c.moveTo(-7.8,-39);c.quadraticCurveTo(-8.4,-49.6,0,-50);c.quadraticCurveTo(8.4,-49.6,7.8,-39);c.quadraticCurveTo(5.6,-45.4,1.4,-45);c.quadraticCurveTo(-3.6,-45.6,-7.8,-39);c.closePath();c.fill();c.stroke();
   d.ro(-8.8,-42,2.8,12,1.4);d.ro(6,-42,2.8,12,1.4);d.f('rgba(255,255,255,.35)');d.e(-2.4,-47.6,3.4,1.1,-.2);break;
+ case'buzz':eyes();smile();if(C.beard){d.f(C.beard);d.eo(0,-32.9,1.7,1.15);d.f('rgba(42,28,21,.35)');d.e(-1.6,-37.4,1.6,.45);d.e(1.6,-37.4,1.6,.45)}
+  d.f(C.hair);c.beginPath();c.moveTo(-6.9,-40.6);c.quadraticCurveTo(-7.6,-47.4,0,-48.1);c.quadraticCurveTo(7.6,-47.4,6.9,-40.6);c.lineTo(6,-40.6);c.quadraticCurveTo(6,-43.2,4.6,-44);c.quadraticCurveTo(0,-45.4,-4.6,-44);c.quadraticCurveTo(-6,-43.2,-6,-40.6);c.closePath();c.fill();c.stroke();
+  d.f('rgba(255,255,255,.12)');for(const[x,y]of[[-4,-46],[-1.6,-46.8],[1,-47],[3.6,-46.2],[-5.2,-44],[5.2,-44],[-2.6,-45.3],[2.4,-45.5],[0,-46]])d.e(x,y,.55,.45);d.f('rgba(255,255,255,.18)');d.e(-2,-46.6,3,.9,-.15);break;
  case'phones':eyes();smile();d.f(C.hair);c.beginPath();c.arc(0,-41.5,7.2,Math.PI*1.02,Math.PI*1.98);c.fill();d.r(-6.8,-44,13.6,3,1.5);d.s(C.hat,2.2);c.beginPath();c.arc(0,-41,8.4,Math.PI*1.1,Math.PI*1.9);c.stroke();d.s(OL,1.1);d.f(C.hat);d.ro(-9.6,-43,3.6,6,1.6);d.ro(6,-43,3.6,6,1.6);break}
  if(C.bq){d.f('#fff');d.s('#cfcfcf',.8);c.beginPath();c.moveTo(7.4,-24);c.lineTo(13.6,-24.6);c.lineTo(10.2,-13);c.closePath();c.fill();c.stroke();d.s(OL,.7);d.f('#f4f6f0');for(const[a,b]of[[8,-26],[12.4,-27],[10.4,-28.6],[13.6,-25.4]])d.e(a,b,1.2,1.2);d.f('#5ea83d');d.e(8.6,-24.6,1.8,1,.5);d.e(13,-24.4,1.8,1,-.5);d.f('#a8102f');d.eo(10.4,-26,2.6,2.3);d.f('#d0243c');d.e(10,-26.6,1.1,.9);d.f(C.glove);d.eo(9.6,-18,2.4,2.4)}
  c.restore()}
@@ -3984,7 +3988,7 @@ function tutTick(dt){if(!tutOn()){return}const el=$('#tut'),pt=$('#tutp');const 
  let tl=performance.now();(function tl_(){const n=performance.now(),dt=Math.min(.1,(n-tl)/1000);tl=n;try{tutTick(dt)}catch(e){}requestAnimationFrame(tl_)})()}
 if(S.tut===undefined)S.tut=(FRESH&&!(S.lv>1)&&!(S.xp>0))?0:'done';
 if(tutOn()){S.tip=9;if(!mmOn)setTimeout(tutRender,400)}
-if(window.__yc){Object.defineProperty(window.__yc,'HLP',{get:()=>HLP,configurable:true});Object.assign(window.__yc,{hlpRoute,gainXp,levelUp,xpNeed,TUT,SVR})};
+if(window.__yc){Object.defineProperty(window.__yc,'HLP',{get:()=>HLP,configurable:true});Object.assign(window.__yc,{person,CU,hlpRoute,gainXp,levelUp,xpNeed,TUT,SVR})};
 
 init();lastOr=vw>vh;appInit();ownerInit();if(NEWGAME)toast('Yeni çiftliğine hoş geldin! Her şeye en baştan başlıyorsun.');else if(!window.__noMenu){mmOpen();introShow()}
 }
