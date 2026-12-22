@@ -860,7 +860,7 @@ const OB=[
  {k:'tunelR',t:'tunel',i:27.4,j:44.6,w:1.8,h:3,ht:44,z:'istasyon'},
  {k:'yaymandira',t:'bld',i:-8.6,j:-47.8,w:3,h:3,ht:88,z:'yayla'},{k:'tasfirin',t:'bld',i:-3.9,j:-47.8,w:3,h:3,ht:84,z:'yayla'},{k:'kurutma',t:'bld',i:5.8,j:-47.8,w:3,h:3,ht:84,z:'yayla'},
  {k:'comlekhane',t:'bld',i:-8.6,j:-41,w:3,h:3,ht:80,z:'yayla'},{k:'halitezgah',t:'bld',i:-3.4,j:-41,w:3,h:3,ht:88,z:'yayla'},{k:'kuzeyisik',t:'bld',i:4.8,j:-41.2,w:3,h:3,ht:100,z:'yayla'}];
-let LAYDG=null,LAYPO=null,LAY=false,LAYS=null,LAYX=null,LAYP=-1;const OB0=Object.fromEntries(OB.map(o=>[o.k,{i:o.i,j:o.j}]));
+let LAYWHY='',LAYQ=false,LAYDG=null,LAYPO=null,LAY=false,LAYS=null,LAYX=null,LAYP=-1;const OB0=Object.fromEntries(OB.map(o=>[o.k,{i:o.i,j:o.j}]));
 const OBK=Object.fromEntries(OB.map(o=>[o.k,o]));OBK.iksirhane={k:'iksirhane',t:'bld',i:9.4,j:1.6,w:3,h:3,ht:84,pv:1};
 const PL=k=>{if(LAYDG&&LAYDG.k===k)return{i:LAYDG.i,j:LAYDG.j};const p=LAYPO&&LAYPO[k];return p?{i:p.i,j:p.j}:PL0(k)},PL0=k=>k<20?{i:2+(k%5)*2,j:9+Math.floor(k/5)*2}:k<30?{i:14+((k-20)%5)*2,j:26+Math.floor((k-20)/5)*2.2}:{i:7.4+((k-30)%3)*2.2,j:35.6+Math.floor((k-30)/3)*2.6};
 const OS=s=>({i:2.2+(s%4)*2.8,j:26.6+Math.floor(s/4)*3.2});
@@ -2966,15 +2966,15 @@ function layApply(){for(const o of OB){const d=OB0[o.k];if(d){o.i=d.i;o.j=d.j}}c
 function layName(s){if(s.t==='p')return `Tarla ${s.k+1}`;const o=s.o;return o.t==='house'?'Evin':o.t==='barn'?'Ambar':o.t==='board'?'Sipariş panosu':o.t==='hive'?'Arı kovanları':o.t==='pen'?((AN[o.k]&&AN[o.k].n)?AN[o.k].n+' ağılı':'Ağıl'):((BD[o.k]&&BD[o.k].n)||'Bina')}
 function layAt(w){const list=OB.filter(layMov).sort((a,b)=>(b.i+b.j+b.w+b.h)-(a.i+a.j+a.w+a.h));
  for(const o of list)for(let z=0;z<=Math.min(o.ht,70);z+=6){const{i,j}=toTile(w.x,w.y+z);if(i>o.i-.1&&i<o.i+o.w+.1&&j>o.j-.1&&j<o.j+o.h+.1){const g=toTile(w.x,w.y);return{t:'o',o,oi:o.i,oj:o.j,di:g.i-o.i,dj:g.j-o.j}}}
- const k=plotAt(w);if(k>=0){const p=PL(k),g=toTile(w.x,w.y);return{t:'p',k,di:g.i-p.i,dj:g.j-p.j}}return null}
-function layFits(i,j,w,h,x,p){LAYX=x;LAYP=p;try{for(let a=i+.25;a<i+w;a+=.5)for(let b=j+.25;b<j+h;b+=.5)if(!decoFree(a,b,-1))return false;
- for(const tr of TREES)if(tr.i>i-.5&&tr.i<i+w+.5&&tr.j>j-.5&&tr.j<j+h+.5)return false;
- if(x){for(let k=0;k<NP;k++){if(!plotVis(k))continue;const q=PL(k);if(q.i<i+w+.2&&q.i+2>i-.2&&q.j<j+h+.2&&q.j+2>j-.2)return false}}
- else{for(const o of OB){if(o.z&&!S.zones[o.z])continue;if(o.i<i+2+.2&&o.i+o.w>i-.2&&o.j<j+2+.2&&o.j+o.h>j-.2)return false}}return true}finally{LAYX=null;LAYP=-1}}
+ const k=plotAt(w);if(k>=0){const p=PL(k),g=toTile(w.x,w.y);return{t:'p',k,oi:p.i,oj:p.j,di:g.i-p.i,dj:g.j-p.j}}return null}
+function layFits(i,j,w,h,x,p,own){LAYX=x;LAYP=p;LAYQ=true;try{for(let a=i+.25;a<i+w;a+=.5)for(let b=j+.25;b<j+h;b+=.5){if(own&&a>own[0]&&a<own[0]+w&&b>own[1]&&b<own[1]+h)continue;if(!decoFree(a,b,-1)){LAYWHY=S.deco.some(d=>Math.hypot(d.i-a,d.j-b)<.45)?'altında süs var':OB.some(o=>o!==x&&(!o.z||S.zones[o.z])&&a>o.i&&a<o.i+o.w&&b>o.j&&b<o.j+o.h)?'başka bir yapının üstü':[...Array(NP).keys()].some(k=>k!==p&&plotVis(k)&&(()=>{const q=PL(k);return a>q.i&&a<q.i+2&&b>q.j&&b<q.j+2})())?'tarlanın üstü':'yol, su ya da açılmamış arazi';return false}}
+ for(const tr of TREES)if(tr.i>i-.1&&tr.i<i+w+.1&&tr.j>j-.1&&tr.j<j+h+.1){LAYWHY='ağaç var';return false}
+ if(x){for(let k=0;k<NP;k++){if(!plotVis(k))continue;const q=PL(k);if(q.i<i+w-.01&&q.i+2>i+.01&&q.j<j+h-.01&&q.j+2>j+.01){LAYWHY='tarlanın üstü';return false}}}
+ else{for(const o of OB){if(o.z&&!S.zones[o.z])continue;if(o.i<i+2-.01&&o.i+o.w>i+.01&&o.j<j+2-.01&&o.j+o.h>j+.01){LAYWHY='başka bir yapının üstü';return false}}}return true}finally{LAYX=null;LAYP=-1;LAYQ=false}}
 function layFollow(s,i,j){if(s.t==='o'){s.o.i=i;s.o.j=j}else LAYDG={k:s.k,i,j}}
 function layUnfollow(s){LAYDG=null;if(s&&s.t==='o'){s.o.i=s.oi;s.o.j=s.oj}}
-function layOK(s,i,j){return s.t==='o'?layFits(i,j,s.o.w,s.o.h,s.o,-1):layFits(i,j,2,2,null,s.k)}
-function layDrop(s,i,j){if(!s)return;if(!layOK(s,i,j)){toast('Buraya sığmıyor: açık ve boş bir alana bırak');sfx.no();return}
+function layOK(s,i,j){if(s.t==='o'){const own=s.oi!==undefined?[s.oi,s.oj]:[s.o.i,s.o.j];return layFits(i,j,s.o.w,s.o.h,s.o,-1,own)}const q=s.oi!==undefined?[s.oi,s.oj]:(()=>{const p=PL(s.k);return[p.i,p.j]})();return layFits(i,j,2,2,null,s.k,q)}
+function layDrop(s,i,j){if(!s)return;if(!layOK(s,i,j)){toast(`Buraya sığmıyor (${LAYWHY||'dolu'}): boş bir yere bırak`);sfx.no();return}
  S.lay=S.lay||{o:{},p:{}};S.lay.o=S.lay.o||{};S.lay.p=S.lay.p||{};
  if(s.t==='o'){S.lay.o[s.o.k]={i,j};s.o.i=i;s.o.j=j;if(RT[s.o.k]){RT[s.o.k].length=0;syncA()}}else{S.lay.p[s.k]={i,j}}
  layApply();makeGround();const[x,y]=isoP(i+1,j+1,10);burst(x,y,'#f6c945',14,40);sfx.plant();save()}
@@ -2986,7 +2986,7 @@ function layOverlay(c,T){const d=P(c),dia=(i,j,w,h,f,s_,dash)=>{const a=isoP(i,j
  for(let k=0;k<NP;k++){if(!plotVis(k))continue;const p=PL(k),sel=LAYS&&LAYS.t==='p'&&LAYS.k===k;dia(p.i,p.j,2,2,sel?`rgba(246,201,69,${.25+.2*pul})`:null,sel?'#e0a800':'rgba(255,255,255,.55)',!sel)}
  if(ghost&&LAYS){const w=LAYS.t==='o'?LAYS.o.w:2,h=LAYS.t==='o'?LAYS.o.h:2;dia(ghost.i,ghost.j,w,h,ghost.ok?'rgba(120,235,80,.6)':'rgba(240,60,60,.6)',ghost.ok?'#2e7a12':'#b01e1e',false);
 }}
-function layLabel(c){if(!(ghost&&LAYS))return;const w=LAYS.t==='o'?LAYS.o.w:2,h=LAYS.t==='o'?LAYS.o.h:2,[x,y]=isoP(ghost.i+w/2,ghost.j+h);label(c,layName(LAYS)+(ghost.ok?' · buraya bırak':' · sığmıyor'),x,y+14)}
+function layLabel(c){if(!(ghost&&LAYS))return;const w=LAYS.t==='o'?LAYS.o.w:2,h=LAYS.t==='o'?LAYS.o.h:2,[x,y]=isoP(ghost.i+w/2,ghost.j+h);label(c,layName(LAYS)+(ghost.ok?' · buraya bırak':` · sığmıyor: ${ghost.why||'dolu'}`),x,y+14)}
 
 /* ---- Bot köyü: Robo Rıza ---- */
 const BOT_N='Robo Rıza',BOT_R=1800000,BOTP={i:-1.1,j:7.7};
@@ -5078,8 +5078,8 @@ function balloons(c,dt,T){if(!window.__noBalloon){blT-=dt;if(blT<=0){blT=R(45,90
   d.f(b.c);c.beginPath();c.ellipse(0,-2,13,16,0,0,TAU);c.fill();c.stroke();d.poly(-3,15.5,3,15.5,0,12.5);d.f('rgba(255,255,255,.55)');d.e(-5,-8,3.4,5.6,.4);c.restore()}}
 function decoFree(i,j,skip=-1){const isl=S.zones.ada&&onIsl(i,j,.9),cz=S.zones.cay&&i>=2.8&&i<23.2&&j>=-16.6&&j<-8.6,oz=S.zones.orman&&i>=-21&&i<-9&&j>=-.6&&j<25.8;if(oz&&((j>.9&&j<3.1)||(i>-15.9&&i<-14.5&&j>2&&j<23.8)||PNS.some(p=>Math.hypot(p[0]-i,p[1]-j)<1.1)||PDEC.some(p=>Math.hypot(p[0]-i,p[1]-j)<1)||mshSpots().some(p=>Math.hypot(p[0]-i,p[1]-j)<.8)))return false;if(cz&&((i<12.2&&j<-11.1)||(j>-10.6&&j<-9.6)||(i>11.7&&i<13.1&&j>-9.9)))return false;if(isl){if(PSP.some(p=>Math.hypot(p[0]-i,p[1]-j)<1.1)||TORCH.some(p=>Math.hypot(p[0]-i,p[1]-j)<.8)||(j>22.5&&j<24.6)||trsSpots().some(p=>Math.hypot(p[0]-i,p[1]-j)<.9))return false}
  else if((i<-9&&!oz)||i>28.8||(j<-9&&!cz)||j>NS-.3||(j>.4&&j<3.4)||(j>33.3&&j<34.5)||(j>40.9&&j<41.9)||(S.zones.istasyon&&j>45.2&&j<46.9))return false;if(S.zones.bag)for(let s=0;s<6;s++){const p=VS(s);if(i>p.i-.5&&i<p.i+2.3&&j>p.j-.5&&j<p.j+1.1)return false}for(const k in ZN){const Z=ZN[k];if(!S.zones[k]&&i>=Z.i&&i<Z.i+Z.w&&j>=Z.j&&j<Z.j+Z.h)return false}
- if(OB.some(o=>o!==LAYX&&(!o.z||S.zones[o.z])&&i>o.i-.5&&i<o.i+o.w+.3&&j>o.j-.5&&j<o.j+o.h+.3))return false;for(let k=0;k<NP;k++){if(!plotVis(k)||k===LAYP)continue;const p=PL(k);if(i>p.i-.4&&i<p.i+2.2&&j>p.j-.4&&j<p.j+2.2)return false}
- if(S.deco.some((d,n)=>n!==skip&&Math.hypot(d.i-i,d.j-j)<.9))return false;if(Math.hypot((i-22.6),(j-11.6))<3.4)return false;if(S.zones.bahce&&[...Array(8).keys()].some(s=>{const p=OS(s);return Math.hypot(p.i+.7-i,p.j+.7-j)<1.2}))return false;
+ if(OB.some(o=>o!==LAYX&&(!o.z||S.zones[o.z])&&(LAYQ?(i>o.i&&i<o.i+o.w&&j>o.j&&j<o.j+o.h):(i>o.i-.5&&i<o.i+o.w+.3&&j>o.j-.5&&j<o.j+o.h+.3))))return false;for(let k=0;k<NP;k++){if(!plotVis(k)||k===LAYP)continue;if(LAYQ){const p=PL(k);if(i>p.i&&i<p.i+2&&j>p.j&&j<p.j+2)return false;continue}const p=PL(k);if(i>p.i-.4&&i<p.i+2.2&&j>p.j-.4&&j<p.j+2.2)return false}
+ if(S.deco.some((d,n)=>n!==skip&&Math.hypot(d.i-i,d.j-j)<(LAYQ?.45:.9)))return false;if(Math.hypot((i-22.6),(j-11.6))<(LAYQ?2.5:3.4))return false;if(S.zones.bahce&&[...Array(8).keys()].some(s=>{const p=OS(s);return Math.hypot(p.i+.7-i,p.j+.7-j)<1.2}))return false;
  if(S.zones.maden&&MN.some(m=>Math.hypot(m[0]-i,m[1]-j)<1))return false;return true}
 function placeDeco(w){const{i:a,j:b}=toTile(w.x,w.y),i=Math.round(a*2)/2,j=Math.round(b*2)/2;if(!decoFree(i,j)){toast('Buraya konmaz, boş bir çimene dokun');sfx.no();return}if(dfree){if(!(S.dst[dsel]>0)){dsel=null;dfree=false;mode();return}S.dst[dsel]--;if(S.dst[dsel]<=0)delete S.dst[dsel]}else{if(LV()<dLv(dsel)){toast(`${DECO[dsel].n} seviye ${dLv(dsel)}'te açılır`);sfx.no();return}if(!pay(DECO[dsel].cost))return;stat('deco')}const dt_=dfree?0:dTime(dsel);S.deco.push(dt_>0?{k:dsel,i,j,bu:now()+dt_,bt:dt_}:{k:dsel,i,j});if(dt_>0)toast(`${DECO[dsel].n} yapılıyor · ${fmtD(dt_)}`);const[x,y]=isoP(i,j);burst(x,y,'#f6c945',10,40);sfx.plant();if(dfree&&!S.dst[dsel]){dsel=null;dfree=false}mode();hud()}
 function moveDeco(i,j){const d=S.deco[mvn];if(!d){mvn=-1;mode();return}if(!decoFree(i,j,mvn)){toast('Buraya konmaz, boş bir yere bırak');sfx.no();return}d.i=i;d.j=j;const[x,y]=isoP(i,j);burst(x,y,'#f6c945',8,30);sfx.plant();if(!edit)mvn=-1;mode();save();hud()}
@@ -5319,7 +5319,7 @@ cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!gest)return;
  if(gest.m==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,gest.z0*Math.hypot(a.x-b.x,a.y-b.y)/gest.d0);return}
  if(Math.hypot(e.clientX-gest.x,e.clientY-gest.y)>8)gest.mv=true;
- if(gest.m==='lay'){if(gest.mv){const w=toW(e),{i:a,j:b}=toTile(w.x,w.y),s_=LAYS,i=Math.round((a-s_.di)*2)/2,j=Math.round((b-s_.dj)*2)/2;ghost={i,j,ok:layOK(s_,i,j)};layFollow(s_,i,j)}return}
+ if(gest.m==='lay'){if(gest.mv){const w=toW(e),{i:a,j:b}=toTile(w.x,w.y),s_=LAYS,i=Math.round((a-s_.di)*2)/2,j=Math.round((b-s_.dj)*2)/2;ghost={i,j,ok:layOK(s_,i,j),why:LAYWHY};layFollow(s_,i,j)}return}
  if(gest.m==='dg'){if(gest.mv){const w=toW(e),{i:a,j:b}=toTile(w.x,w.y),i=Math.round(a*2)/2,j=Math.round(b*2)/2;ghost={i,j,ok:decoFree(i,j,mvn)}}return}
  if(gest.m){const k=plotAt(toW(e));if(k<0||!plotOK(k))return;const p=S.plots[k];if(gest.m==='h'&&p.c&&p.rd<=now()){if(!harvest(k))gest.m='x'}else if(gest.m==='p'&&!p.c){if(!plant(k,seed))gest.m='x';mode()}return}
  if(gest.mv){cam.x=gest.cx-(e.clientX-gest.x)/cam.z;cam.y=gest.cy-(e.clientY-gest.y)/cam.z;clampCam()}});
