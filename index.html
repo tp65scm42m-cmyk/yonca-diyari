@@ -2978,7 +2978,7 @@ function layDrop(s,i,j){if(!s)return;if(!layOK(s,i,j)){toast(`Buraya sığmıyor
  S.lay=S.lay||{o:{},p:{}};S.lay.o=S.lay.o||{};S.lay.p=S.lay.p||{};
  if(s.t==='o'){S.lay.o[s.o.k]={i,j};s.o.i=i;s.o.j=j;if(RT[s.o.k]){RT[s.o.k].length=0;syncA()}}else{S.lay.p[s.k]={i,j}}
  layApply();makeGround();const[x,y]=isoP(i+1,j+1,10);burst(x,y,'#f6c945',14,40);sfx.plant();save()}
-function layOn(){if(BOTV||PVon)return;closeSheet();seed=null;dsel=null;mvn=-1;edit=false;LAY=true;LAYS=null;app.classList.add('lay');mode();toast('Köy düzeni: istediğin şeyi sürükle, bitince Bitti de')}
+function layOn(){if(BOTV||PVon)return;closeSheet();seed=null;dsel=null;mvn=-1;edit=false;LAY=true;LAYS=null;app.classList.add('lay');mode();toast('Köy düzeni: binaya, ağıla ya da tarlaya basılı tutup sürükle, bitince Bitti de')}
 function layReset(){S.lay={o:{},p:{}};layApply();for(const k in RT)RT[k].length=0;syncA();makeGround();save();toast('Köy düzeni ilk hâline döndü');sfx.pop()}
 function layOverlay(c,T){const d=P(c),dia=(i,j,w,h,f,s_,dash)=>{const a=isoP(i,j),b=isoP(i+w,j),e=isoP(i+w,j+h),g=isoP(i,j+h);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(e[0],e[1]);c.lineTo(g[0],g[1]);c.closePath();if(f){c.fillStyle=f;c.fill()}c.strokeStyle=s_;c.lineWidth=Math.max(2,2.4/cam.z);if(dash)c.setLineDash([7/Math.min(1,cam.z),5/Math.min(1,cam.z)]);c.stroke();c.setLineDash([])};
  const pul=.5+.5*Math.sin(T*4);
@@ -5311,19 +5311,19 @@ const list=OB.filter(o=>!o.z||S.zones[o.z]).filter(o=>!(o.t==='boat'&&!S.fish[o.
  for(const o of list)for(let z=0;z<=o.ht;z+=6){const{i,j}=toTile(w.x,w.y+z);if(i>o.i-.2&&i<o.i+o.w+.2&&j>o.j-.2&&j<o.j+o.h+.2)return o}return null}
 const ptrs=new Map();let gest=null;
 cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(ptrs.size===2){const[a,b]=[...ptrs.values()];gest={m:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),z0:cam.z};return}
+ if(ptrs.size===2){if(gest)clearTimeout(gest.lp);const[a,b]=[...ptrs.values()];gest={m:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),z0:cam.z};return}
  if(ptrs.size>2)return;const w=toW(e),k=plotAt(w),t=now();gest={m:null,x:e.clientX,y:e.clientY,mv:false,cx:cam.x,cy:cam.y};if(PVon)return;
- if(LAY&&!BOTV){const ls=layAt(w);if(ls){gest.m='lay';LAYS=ls;ghost=null;mode()}return}
+ if(LAY&&!BOTV){const ls=layAt(w);if(ls){gest.m='lay';LAYS=ls;ghost=null;mode()}return}if(!BOTV&&!edit&&mvn<0&&!dsel&&!seed){const g=gest;g.lp=setTimeout(()=>{if(gest!==g||g.mv||g.m||LAY||PVon||BOTV||ptrs.size!==1)return;const ls=layAt(w);if(!ls)return;layOn();g.m='lay';g.lpd=1;g.mv=true;LAYS=ls;ghost={i:ls.oi,j:ls.oj,ok:true};try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}mode()},450)}
  if((edit||mvn>=0)&&!seed&&!dsel){const dn=decoAt(w);if(dn>=0&&(edit||dn===mvn)){gest.was=dn===mvn;mvn=dn;gest.m='dg';ghost=null;mode();return}}
  if(k>=0&&plotOK(k)){const p=S.plots[k];if(p.c&&p.rd<=t){gest.m='h';harvest(k)}else if(!p.c&&seed){gest.m='p';if(!plant(k,seed))gest.m=null;mode()}}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!gest)return;
  if(gest.m==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],r=cv.getBoundingClientRect();zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,gest.z0*Math.hypot(a.x-b.x,a.y-b.y)/gest.d0);return}
- if(Math.hypot(e.clientX-gest.x,e.clientY-gest.y)>8)gest.mv=true;
+ if(Math.hypot(e.clientX-gest.x,e.clientY-gest.y)>8){gest.mv=true;if(!gest.lpd)clearTimeout(gest.lp)}
  if(gest.m==='lay'){if(gest.mv){const w=toW(e),{i:a,j:b}=toTile(w.x,w.y),s_=LAYS,i=Math.round((a-s_.di)*2)/2,j=Math.round((b-s_.dj)*2)/2;ghost={i,j,ok:layOK(s_,i,j),why:LAYWHY};layFollow(s_,i,j)}return}
  if(gest.m==='dg'){if(gest.mv){const w=toW(e),{i:a,j:b}=toTile(w.x,w.y),i=Math.round(a*2)/2,j=Math.round(b*2)/2;ghost={i,j,ok:decoFree(i,j,mvn)}}return}
  if(gest.m){const k=plotAt(toW(e));if(k<0||!plotOK(k))return;const p=S.plots[k];if(gest.m==='h'&&p.c&&p.rd<=now()){if(!harvest(k))gest.m='x'}else if(gest.m==='p'&&!p.c){if(!plant(k,seed))gest.m='x';mode()}return}
  if(gest.mv){cam.x=gest.cx-(e.clientX-gest.x)/cam.z;cam.y=gest.cy-(e.clientY-gest.y)/cam.z;clampCam()}});
-function pend(e){ptrs.delete(e.pointerId);const gs=gest;if(!gs)return;if(gs.m==='pinch'){if(!ptrs.size)gest=null;return}gest=null;if(gs.m==='lay'){const gh=ghost,s_=LAYS;ghost=null;layUnfollow(s_);if(gs.mv&&gh&&e.type==='pointerup')layDrop(s_,gh.i,gh.j);LAYS=null;mode();return}if(gs.m==='dg'){const gh=ghost;ghost=null;if(gs.mv&&gh&&e.type==='pointerup')moveDeco(gh.i,gh.j);else if(!gs.mv&&gs.was&&edit&&e.type==='pointerup'){const n=mvn;mvn=-1;mode();openDeco(n)}return}if(e.type==='pointerup'&&!gs.m&&!gs.mv)tap(toW(e))}
+function pend(e){ptrs.delete(e.pointerId);const gs=gest;if(!gs)return;clearTimeout(gs.lp);if(gs.lpd&&gs.m!=='lay'){gest=null;return}if(gs.m==='pinch'){if(!ptrs.size)gest=null;return}gest=null;if(gs.m==='lay'){clearTimeout(gs.lp);const gh=ghost,s_=LAYS;ghost=null;layUnfollow(s_);if(gs.mv&&gh&&(e.type==='pointerup'||gh.ok))layDrop(s_,gh.i,gh.j);else if(!gs.mv&&e.type==='pointerup'&&!gs.lpd)toast('Basılı tutup parmağını kaydır, yeşil yerde bırak');LAYS=null;mode();return}if(gs.m==='dg'){const gh=ghost;ghost=null;if(gs.mv&&gh&&e.type==='pointerup')moveDeco(gh.i,gh.j);else if(!gs.mv&&gs.was&&edit&&e.type==='pointerup'){const n=mvn;mvn=-1;mode();openDeco(n)}return}if(e.type==='pointerup'&&!gs.m&&!gs.mv)tap(toW(e))}
 cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,cam.z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
 function tap(w){if(BOTV)return botTap(w);if(PVon)return pvTap(w);if(LAY)return;if(mvn>=0){const{i:a,j:b}=toTile(w.x,w.y);return moveDeco(Math.round(a*2)/2,Math.round(b*2)/2)}if(edit)return;if(dsel)return placeDeco(w);{const bi=balloonAt(w);if(bi>=0)return popBL(bi)}{const hk=hlpAt(w);if(hk)return openHelper(hk)}{const ad=npAt(w);if(ad){if(ad.tip)return wnTipTap(ad);return openNp(ad.cu)}}const k=plotAt(w),t=now();
