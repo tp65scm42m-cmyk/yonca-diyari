@@ -1889,7 +1889,7 @@ function building(c,k,i,j,w,h,own,work,t){const d=P(c);
   {d.s('rgba(138,90,50,.8)',1.6);for(const u of[.33,.67]){const a=bP('J',B,u,10),b2=bP('J',B,u,34);d.l(a[0],a[1],b2[0],b2[1])}}
   roof(c,i,j,w,h,34,20,'#d8643a','#b44e2c','#7a3018');{d.s('rgba(120,40,20,.5)',1);for(let u=.06;u<1;u+=.09){const a=isoP(i+u*w,j+h+.25,34),b2=isoP(i+u*w,j+h/2,54);d.l(a[0],a[1],b2[0],b2[1])}}
   bWin(c,'J',B,.06,.28,17,29,{sh:'#d8643a',fr:'#fbf4e4',lit:work?1:0});bDoor(c,'J',B,.4,.6,26,{col:'#8a5a32',fr:'#f4e6c8'});bWin(c,'J',B,.72,.94,17,29,{sh:'#d8643a',fr:'#fbf4e4',lit:1});bWin(c,'I',B,.3,.7,17,29,{sh:'#d8643a',fr:'#fbf4e4'});
-  {const sg=bP('J',B,.5,40);d.s(OL,1);d.f('#7a3018');d.ro(sg[0]-29,sg[1]-8,58,13,3);d.f('#fbf4e4');d.ro(sg[0]-27,sg[1]-6.6,54,10.2,2.4);d.f('#7a3018');c.font='700 6.2px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('KURUTMAHANE',sg[0]+5,sg[1]-1.4);if(ICON.kayisi)c.drawImage(ICON.kayisi,sg[0]-27,sg[1]-9,13,13)}
+  {const sg=bP('J',B,.5,40);d.s(OL,1);d.f('#7a3018');d.ro(sg[0]-34,sg[1]-8,68,13,3);d.f('#fbf4e4');d.ro(sg[0]-32,sg[1]-6.6,64,10.2,2.4);d.f('#7a3018');c.font='700 6.2px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('KURUTMAHANE',sg[0]+6,sg[1]-1.4);if(ICON.kayisi)c.drawImage(ICON.kayisi,sg[0]-32,sg[1]-9,13,13)}
   {for(let n=0;n<3;n++){const a=bP('I',B,.12+n*.3,12),b2=bP('I',B,.12+n*.3+.24,12),a2=bP('I',B,.12+n*.3,30),b3=bP('I',B,.12+n*.3+.24,30);d.s(OL,1);d.f('#b8844a');c.beginPath();c.moveTo(a[0]+5,a[1]+2);c.lineTo(b2[0]+5,b2[1]+2);c.lineTo(b3[0]+1,b3[1]);c.lineTo(a2[0]+1,a2[1]);c.closePath();c.fill();c.stroke();
     if(!kis){d.f('#f0961e');d.s('rgba(120,60,10,.6)',.5);for(let m=0;m<6;m++){const u=(m%3+.5)/3,v=(Math.floor(m/3)+.5)/2,px=a[0]+5+(b2[0]-a[0])*u+(a2[0]-4-a[0])*v,py=a[1]+2+(b2[1]-a[1])*u+(a2[1]-2-a[1])*v;c.beginPath();c.ellipse(px,py,1.8,1.4,0,0,TAU);c.fill();c.stroke()}}}}
   {const[cx,cy]=isoP(i+.6,j+.7,54);d.s(OL,1);d.f('#a8a090');d.r(cx-4,cy-12,8,14,1);d.f('#8e8678');d.r(cx-5,cy-14,10,3,1);if(work)steam(c,cx,cy-10,T,2,.35)}
@@ -6241,7 +6241,7 @@ function ylGround(c){const d=P(c);let s=4417;const r=()=>(s=(s*16807)%2147483647
  for(const o of OB)if(o.z==='yayla')dia(o.i-.3,o.j-.3,o.w+.6,o.h+.6,'#e2cf9e','#cdb680',1)}
 
 const FTX={};
-const SIGNED=new Set(['firin','mandira','mangal','recelhane','dokuma','yaghane','lavatolye','cayocagi','yildizatolye','degirmen','tikibar','comlekhane','yaymandira','tasfirin','halitezgah','kuzeyisik','kurutma','cilekevi']);
+const SIGNED=new Set(['firin','mandira','mangal','recelhane','dokuma','yaghane','lavatolye','cayocagi','yildizatolye','degirmen','tikibar','comlekhane','yaymandira','tasfirin','halitezgah','kuzeyisik','kurutma','cilekevi','pizzaci','sekerfab','misirci','findikevi','lalevi','kurutmahane','hasirci','kaplicaevi','sungeratolye','mercanatolye','tursuhane','dutevi','alabalikci','gulhane','kestaneci']);
 function fhTex(c,i,j,w,h,z0,z1,tex,seed){const key=[w,h,z0,z1,tex,seed].join('|');let e=FTX[key];
  if(!e){const S=Math.min(TK,3.5),x0=-h*24-6,x1=w*24+6,y0=Math.min(h,w)*12-z1-8,y1=(w+h)*12-z0+8;const cv=document.createElement('canvas');cv.width=Math.ceil((x1-x0)*S);cv.height=Math.ceil((y1-y0)*S);const g=cv.getContext('2d');g.scale(S,S);g.translate(-x0,-y0);fhTex0(g,0,0,w,h,z0,z1,tex,seed);e=FTX[key]={cv,x0,y0,W:x1-x0,H:y1-y0}}
  const[x,y]=isoP(i,j);c.drawImage(cam.z<.45?LOI(e.cv):e.cv,x+e.x0,y+e.y0,e.W,e.H)}
