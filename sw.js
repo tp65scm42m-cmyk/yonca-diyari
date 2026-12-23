@@ -1,5 +1,5 @@
 /* Yonca Diyarı: Paralel Evren — çevrimdışı oynama için önbellek */
-const CACHE = 'yonca-diyari-v76';
+const CACHE = 'yonca-diyari-v77';
 const CORE = ['./index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
