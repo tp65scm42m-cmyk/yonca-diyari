@@ -1,5 +1,5 @@
 /* Yonca Diyarı: Paralel Evren — çevrimdışı oynama için önbellek */
-const CACHE = 'yonca-diyari-v74';
+const CACHE = 'yonca-diyari-v75';
 const CORE = ['./index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,6 +17,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // Online bölüm hep canlı veriyle çalışsın, önbelleğe girmesin.
+  if (/^(firestore|identitytoolkit|securetoken)\.googleapis\.com$/.test(new URL(req.url).hostname)) return;
   const html = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (html) {
     // Önce ağ: güncelleme varsa hemen gelsin; internet yoksa önbellekteki oyun açılsın.
