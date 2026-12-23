@@ -4487,7 +4487,7 @@ function pvArt(c,L,inV,T,t){if(!inV(ART.i,ART.j))return;const d=P(c),rd=artReady
   {const[ux,uy]=isoP(ART.i-1.5,ART.j+1.6);for(const[ox,oy]of[[0,0],[7,3],[3,-3]]){d.s(OL,1);d.f('#3a7ac8');d.r(ux+ox-3.4,uy+oy-10,6.8,10,1.6);d.f('#5aa0e8');d.eo(ux+ox,uy+oy-10,3.4,1.4);d.s('#2a5a98',1);d.l(ux+ox-3.4,uy+oy-6,ux+ox+3.4,uy+oy-6)}}
   c.restore();if(rd){bubble(c,ax+(ax-x)*.4,y+(ay-y)*1.4-80+Math.sin(T*3)*2,'aytasi',1)}
   label(c,rd?'Arıtma tesisi · ay taşı hazır':`Arıtma tesisi · ${Math.max(1,Math.ceil((P_.art+ART_R-t)/60000))} dk`,x,y+40)}])}
-const ART={i:5.4,j:33.6},ART_R=1500000;
+const ART={i:5.4,j:33.6},ART_R=4500000;
 function artReady(t){const P_=S.pv;if(P_.art===undefined)P_.art=t-ART_R*.5;return t-P_.art>=ART_R}
 function artCollect(){const t=now(),P_=S.pv;if(!artReady(t)){toast(`Arıtma tesisi asit gölünü süzüyor · ${Math.max(1,Math.ceil((P_.art+ART_R-t)/60000))} dk`);sfx.pop();return}
  const a=28+((Math.random()*21)|0);P_.ay+=a;P_.art=t;const e=room(1)?1:0;if(e)add('ektoplazma',1);stat('aritma');const[x,y]=isoP(ART.i,ART.j,70);flt(x,y,'+'+a,'aytasi');burst(x,y,'#7dff9a',16,46);burst(x,y,'#9fe8ff',10,36);pvAyS=-1;sfx.coin();toast(`Arıtma tesisi: +${a} ay taşı${e?' ve 1 ektoplazma':''}`);hud()}
@@ -4502,7 +4502,7 @@ function kyDeco(c,T,L,inV,t){if(!S.zones.kys)return;const d=P(c),Z=ZN.kys,kis=se
  if(!kis&&NN<.6)for(let n=0;n<2;n++){const a=T*.5+n*3,bi=Z.i+3+Math.cos(a)*2.2,bj=Z.j+5.5+Math.sin(a*1.3)*1.6;if(inV(bi,bj)){const[x,y]=isoP(bi,bj,26+Math.sin(T*2+n)*4);L.push([bi+bj+3,()=>{const f=Math.abs(Math.sin(T*14+n));d.f(n?'#f6c945':'#ffffff');d.s(OL,.6);c.beginPath();c.ellipse(x-2,y,2.4,2.4*f+.4,0,0,TAU);c.fill();c.stroke();c.beginPath();c.ellipse(x+2,y,2.4,2.4*f+.4,0,0,TAU);c.fill();c.stroke()}])}}
  zSign(c,L,inV,Z.i+.5,Z.j+Z.h-.5,'KAYISI YAMACI',52);zSign(c,L,inV,-36.05,38.4,'KAYISI',36)}
 function v59Busy(i,j){return(i>10&&i<29.4&&j>56.4&&j<64.6)||(i>KRN.i-1&&i<KRN.i+KRN.w+1&&j>KRN.j-1&&j<KRN.j+KRN.h+1.4)||(i>HRD.i-1&&i<HRD.i+HRD.w+1&&j>HRD.j-1&&j<HRD.j+HRD.h+1.2)||Math.hypot(i-SVC.i,j-SVC.j)<3||(i>ART.i-2.6&&i<ART.i+2.6&&j>ART.j-2.4&&j<ART.j+2.6)}
-const KRN={i:21.8,j:49.3,w:10.8,h:5.2},HRD={i:41.4,j:49.2,w:9,h:5.4},HRD_R=900000,KRN_R=1200000,SVC={i:17.9,j:46.1},ZEP_R=1200000,ZSPOTS=[[40.4,59.6],[16.2,36.4],[24.6,43.6],[14.6,25.2],[37.2,41.2],[44.6,22.4],[6.6,24.6],[36.4,52.2]];
+const KRN={i:21.8,j:49.3,w:10.8,h:5.2},HRD={i:41.4,j:49.2,w:9,h:5.4},HRD_R=2700000,KRN_R=3600000,SVC={i:17.9,j:46.1},ZEP_R=3600000,ZSPOTS=[[40.4,59.6],[16.2,36.4],[24.6,43.6],[14.6,25.2],[37.2,41.2],[44.6,22.4],[6.6,24.6],[36.4,52.2]];
 const TAKAS=[{n:'Işıltı kabağı',g:{isikabak:4},o:'2 ektoplazma',k:'ektoplazma',a:2,w:'Kampın aşçısı kabak çorbası pişirir'},{n:'Zombi dişi',g:{zdis:2},o:'35 ay taşı',k:'ay',a:35,w:'Kampın doktoru aşı denemesi için ister'},{n:'Ektoplazma',g:{ektoplazma:1},o:'90 altın',k:'coin',a:90,w:'Kampın tamircisi jeneratöre katar'}];
 function krnReady(t){const P_=S.pv;if(P_.krn===undefined)P_.krn=t-KRN_R*.5;return t-P_.krn>=KRN_R}
 function krnCollect(){const t=now(),P_=S.pv;if(!krnReady(t)){toast(`Karantina: bilim ekibi numune topluyor · ${Math.max(1,Math.ceil((P_.krn+KRN_R-t)/60000))} dk`);sfx.pop();return}
@@ -4678,7 +4678,7 @@ function crushed(c,x,y,col,k){const d=P(c),w=15,h=7,H=10;c.save();c.lineJoin='ro
 function tireStack(c,x,y,n){const d=P(c);for(let m=0;m<n;m++){const yy=y-m*4.2,ox=(m%2)*1.6;d.s(OL,1);const g=c.createLinearGradient(x-8,yy,x+8,yy);g.addColorStop(0,'#141418');g.addColorStop(.5,'#3a3a42');g.addColorStop(1,'#101014');c.fillStyle=g;c.beginPath();c.ellipse(x+ox,yy,8,3.8,0,0,TAU);c.fill();c.stroke();c.fillStyle='#08080a';c.beginPath();c.ellipse(x+ox,yy-.6,3.6,1.6,0,0,TAU);c.fill();d.s('rgba(255,255,255,.12)',.6);c.beginPath();c.ellipse(x+ox,yy,6,2.8,0,Math.PI*1.1,Math.PI*1.7);c.stroke()}}
 
 /* ---- v66: Ay Taşı Madeni (Paralel Evren güney şeridi) ---- */
-const MAD={i:21.2,j:61.2,ri:2.6,rj:2.1},MAD_R=1200000,MRAIL=[[18.4,60.4],[16.9,59.9],[15.6,59.5]],MHF={i:25.4,j:61.2},MDR={i:27.4,j:63},MHP={i:14.6,j:59.2};
+const MAD={i:21.2,j:61.2,ri:2.6,rj:2.1},MAD_R=3600000,MRAIL=[[18.4,60.4],[16.9,59.9],[15.6,59.5]],MHF={i:25.4,j:61.2},MDR={i:27.4,j:63},MHP={i:14.6,j:59.2};
 function madGround(c){const d=P(c);let s=66017;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  const blob=(ci,cj,ri,rj,f,st,lw,ph)=>{const pts=[];for(let k=0;k<64;k++){const a=k/64*TAU,R=1+.07*Math.sin(5*a+ph)+.04*Math.sin(9*a+ph*2);pts.push(isoP(ci+Math.cos(a)*ri*R,cj+Math.sin(a)*rj*R))}poly(c,pts,f,st,lw)};
  // yol: ana sahadan madene
@@ -4735,7 +4735,7 @@ function pvMad(c,L,inV,T,t){const d=P(c),rd=madReady(t),P_=S.pv;
  {const[x,y]=isoP(MAD.i,MAD.j+MAD.rj+.6);L.push([MAD.i+MAD.j+MAD.rj+1,()=>{label(c,rd?'Ay Taşı Madeni · ay taşı hazır':`Ay Taşı Madeni · ${Math.max(1,Math.ceil((P_.mad+MAD_R-t)/60000))} dk`,x,y+6);if(rd){const[bx,by]=isoP(MAD.i,MAD.j,60);bubble(c,bx,by+Math.sin(T*3)*2,'aytasi',1)}}])}}
 
 /* ---- v70: Plazma Santrali + Monoray (Paralel Evren doğu genişlemesi) ---- */
-const PLZ={i:67,j:36.4},PLZ_R=900000,PCT=[[64.3,31.9],[69.7,31.9]],VF=[[64.6,9.4],[67.4,7.6],[67.4,11.4]],RBF={i:64,j:50,w:5,h:6},MONO_I=70.9,MST=[70.9,20.2];
+const PLZ={i:67,j:36.4},PLZ_R=2700000,PCT=[[64.3,31.9],[69.7,31.9]],VF=[[64.6,9.4],[67.4,7.6],[67.4,11.4]],RBF={i:64,j:50,w:5,h:6},MONO_I=70.9,MST=[70.9,20.2];
 function plzGround(c){const d=P(c);let s=70117;const r=()=>(s=(s*16807)%2147483647)/2147483647;const dia=(i,j,w,h,f,st,lw)=>poly(c,[isoP(i,j),isoP(i+w,j),isoP(i+w,j+h),isoP(i,j+h)],f,st,lw);
  // tesis zemini (beton plaka)
  dia(62.8,29.2,8.4,15.8,'#4c4a56','#24222c',2);dia(63.1,29.5,7.8,15.2,'#56545f',null);
@@ -4787,7 +4787,7 @@ function tokamak(c,x,y,T,rd){const d=P(c),pu=.6+.4*Math.sin(T*3);
 function vfTower(c,i,j,T,k){const d=P(c),H=74+k*10;box(c,i-.7,j-.7,1.4,1.4,0,H,'#5a6a66','#3a4a48','#4a5a56');
  for(let n=0;n<Math.floor(H/11);n++){const z0=6+n*11;for(const[f,col]of[[faceI(i-.7,j-.7,1.4,1.4,.1,.9,z0,z0+7),'#7aff9a'],[[isoP(i-.7+.1*1.4,j+.7,z0),isoP(i-.7+.9*1.4,j+.7,z0),isoP(i-.7+.9*1.4,j+.7,z0+7),isoP(i-.7+.1*1.4,j+.7,z0+7)],'#5ae07a']]){poly(c,f,col,'rgba(10,40,20,.6)',.6);c.save();c.globalCompositeOperation='lighter';poly(c,f,`rgba(255,120,255,${.18+.12*Math.sin(T*2+n+k)})`,null);c.restore()}}
  const[tx,ty]=isoP(i,j,H);d.s(OL,1);d.f('#8a9a96');c.beginPath();c.ellipse(tx,ty,18,9,0,0,TAU);c.fill();c.stroke();d.f('#5ae07a');for(let n=0;n<6;n++)d.e(tx-10+n*4,ty-2+(n%2)*3,3,2.2);d.s('#aab',1);d.l(tx,ty,tx,ty-16);d.f(Math.sin(T*3+k)>0?'#ff4a3a':'#5a1a14');d.e(tx,ty-17,1.6,1.6)}
-const RBF_R=1800000;
+const RBF_R=5400000;
 function rbfReady(t){const P_=S.pv;if(P_.rbf===undefined)P_.rbf=t-RBF_R*.6;return t-P_.rbf>=RBF_R}
 function rbfCollect(){const t=now(),P_=S.pv;if(!rbfReady(t)){toast(`Robot Fabrikası hasat robotu üretiyor · ${Math.max(1,Math.ceil((P_.rbf+RBF_R-t)/60000))} dk`);sfx.pop();return}
  let n=0;for(const p of S.plots)if(p.c&&p.rd>t){p.rd=t;n++}let m=0;for(const k in S.bld){const q=S.bld[k].q;if(q&&q.length&&q[0].rd>t){const dl=q[0].rd-t;for(const j of q)j.rd-=dl;m++}}
@@ -6918,7 +6918,7 @@ function sdWheel(c,i,j,w,h,H,T){const d=P(c),cj=j+h+.72,ci=i+w*.34,r=.92,cz=r*22
  for(let n=0;n<5;n++){const t=-.2+n*.32,p=isoP(pc[0]+Math.cos(t)*1.12,pc[1]+Math.sin(t)*1.05);d.s('#5e8f3a',1.5);d.l(p[0],p[1],p[0]+Math.sin(T*1.4+n)*1.5,p[1]-11-(n%2)*4);d.f('#7a4a25');d.e(p[0]+Math.sin(T*1.4+n)*1.5,p[1]-10-(n%2)*4,1.4,3)}
  c.restore()}
 /* =================== PARALEL EVREN: DOĞU · ROKET ÜSSÜ =================== */
-const RKP={i:56.2,j:6.8},RKT_C=80,RKT_T=20*60000,SFARM={i:53.5,j:12.4,w:7.4,h:7.6},SF_R=240000,SF_MAX=60,HNG={i:54.4,j:31,w:4.8,h:4.2,ht:52},FTK=[[60.4,4.4],[60.4,6.4]];
+const RKP={i:56.2,j:6.8},RKT_C=80,RKT_T=60*60000,SFARM={i:53.5,j:12.4,w:7.4,h:7.6},SF_R=720000,SF_MAX=60,HNG={i:54.4,j:31,w:4.8,h:4.2,ht:52},FTK=[[60.4,4.4],[60.4,6.4]];
 function rkState(){const P_=S.pv;if(!P_.rkt)P_.rkt={s:0};const R_=P_.rkt;if(R_.s===1&&now()>=R_.rt)R_.s=2;return R_}
 function rocket(c,x,y,T,fire){const d=P(c);c.save();c.translate(x,y-15);
  const cyl=(x0,x1)=>LG(c,x0,0,x1,0,'#8c92a2','#c9ced8','#eef1f6','#ffffff','#e2e6ee','#aab0be','#7a8090');
@@ -7034,7 +7034,7 @@ function ctrlTower(c,o,T){const d=P(c),{i,j}=o;shadow(c,i,j,1.2,1.2);box(c,i+.15
 const JET={i:56.6,j:38.6},CTW={i:60.3,j:28.5};
 
 /* ---- v78: Lanetli Mezarlık (Paralel Evren güney ucu) ---- */
-const KRP={i:14.8,j:70.4,w:4.4,h:3.2},KRP_R=900000,PLB={i:45.2,j:69.4,w:5,h:3.6},PLB_R=600000,GRF={i0:4,i1:31.2,j0:67.2,j1:78.8},GPATH=[[17,74.6],[22,73.6],[27,71.6],[31.9,70.6],[34.8,67.8],[37.2,64.4]];
+const KRP={i:14.8,j:70.4,w:4.4,h:3.2},KRP_R=2700000,PLB={i:45.2,j:69.4,w:5,h:3.6},PLB_R=600000,GRF={i0:4,i1:31.2,j0:67.2,j1:78.8},GPATH=[[17,74.6],[22,73.6],[27,71.6],[31.9,70.6],[34.8,67.8],[37.2,64.4]];
 let krpGlow=0,GRV=null;
 function gSeg(i,j,a,b){const di=b[0]-a[0],dj=b[1]-a[1],L2=di*di+dj*dj,u=Math.max(0,Math.min(1,((i-a[0])*di+(j-a[1])*dj)/L2));return Math.hypot(i-a[0]-u*di,j-a[1]-u*dj)}
 const gOnPath=(i,j,m=.9)=>{for(let k=0;k<GPATH.length-1;k++)if(gSeg(i,j,GPATH[k],GPATH[k+1])<m)return true;return false};
@@ -7150,7 +7150,7 @@ function pvGrv(c,L,inV,T,t,dt){if(!GRV)grvInit();const d=P(c);krpGlow=Math.max(0
 const YUV={i:76,j:63,w:5,h:4.4},YUV_R=600000,MYN={i:57.6,j:64.6,w:4.4,h:3.2},MYN_R=360000,SPATH=[[78.4,68.4],[71,67.2],[63,63.4],[54,62],[46,62.2],[38.6,62.8]];
 let yuvGlow=0,yuvFire=0,SWP=null;
 /* ---- v84: Doğu Karargâhı — askeri bölgenin büyütülmüş kanadı ---- */
-const DKR={i:32,j:.4,w:7.7,h:12},AKD={i:33,j:.9,w:3.6,h:2.5,ht:60},OBS_={i:37.2,j:9},TAT={i:33,j:8.2,w:3,h:3.2},DGR={i:37.3,j:.9,w:2,h:2.6,ht:44},AK_MAX=5,OB_R=480000,TT_R=1200000,
+const DKR={i:32,j:.4,w:7.7,h:12},AKD={i:33,j:.9,w:3.6,h:2.5,ht:60},OBS_={i:37.2,j:9},TAT={i:33,j:8.2,w:3,h:3.2},DGR={i:37.3,j:.9,w:2,h:2.6,ht:44},AK_MAX=5,OB_R=480000,TT_R=3600000,
  OBG=[[38.4,5.2],[38.4,7.15],[38.4,9.1]],JPR=[[33.4,4.7],[36,4.7],[36,6.6],[33.4,6.6]],akCost=()=>120+140*(S.pv.ak||0),akMul=()=>1+.06*((S&&S.pv&&S.pv.ak)||0),ttAmt=()=>18+4*(S.pv.ak||0);
 const MSP={};function mSpr(c,key,x,y,l,t,w,h,fn,K=3){let im=MSP[key];if(!im){im=MSP[key]=document.createElement('canvas');im.width=Math.ceil(w*K);im.height=Math.ceil(h*K);const g=im.getContext('2d');g.scale(K,K);g.translate(-l,-t);g.lineCap='round';g.lineJoin='round';fn(g)}c.drawImage(im,x+l,y+t,w,h)}
 let OBSH=[],obFl=[0,0,0],ttRun=0,JP={s:0,u:0};
@@ -7455,7 +7455,7 @@ function pvBio(c,L,inV,T,t){if(!inV(BIO.i,BIO.j)&&!inV(BTK.i,BTK.j))return;const
  L.push([BIO.i+BIO.j+BIO.R*.6,()=>{bioDome(c,T);const[x,y]=isoP(BIO.i+BIO.R*.75,BIO.j+BIO.R*.75);label(c,`Biyokubbe · ${n} ektoplazma`,x,y+8);if(n>=3){const[bx,by]=isoP(BIO.i,BIO.j,96);bubble(c,bx,by+Math.sin(T*3)*2,'ektoplazma',n)}}])}
 function bioTap(w){const[x,y]=isoP(BIO.i,BIO.j),RX=BIO.R*34,RY=BIO.R*17;if(((w.x-x)/RX)**2+((w.y-y)/RY)**2<1.1||(Math.abs(w.x-x)<RX*.85&&w.y<y&&w.y>y-90)){bioCollect();return true}
  {const[tx,ty]=isoP(BTK.i,BTK.j);if(Math.abs(w.x-tx)<14&&w.y<ty+6&&w.y>ty-52){toast('Besin tankı: uzay bitkilerine ektoplazma özütü pompalanıyor.');sfx.pop();return true}}return false}
-const SIGD=[[54.6,22.5,1.12,0],[60.5,24.5,.92,1.7]],SIGH={i:56.15,j:23.3,w:2.3,h:1.25},SIG_R=1800000;
+const SIGD=[[54.6,22.5,1.12,0],[60.5,24.5,.92,1.7]],SIGH={i:56.15,j:23.3,w:2.3,h:1.25},SIG_R=5400000;
 function sigReady(t){const P_=S.pv;if(!P_.sig)P_.sig=t;return t-P_.sig>=SIG_R}
 function sigCollect(){const t=now(),P_=S.pv;if(!sigReady(t)){toast(`Dinleme istasyonu derin uzayı tarıyor · yeni sinyale ${Math.max(1,Math.ceil((P_.sig+SIG_R-t)/60000))} dk`);sfx.pop();return}
  const a=40+((Math.random()*31)|0);P_.ay+=a;P_.sig=t;stat('sinyal');const[x,y]=isoP(SIGD[0][0],SIGD[0][1],90);flt(x,y,'+'+a,'aytasi');burst(x,y,'#9fe8ff',18,50);pvAyS=-1;
@@ -7491,7 +7491,7 @@ function pvSig(c,L,inV,T,t){if(!inV(57.2,23))return;const rd=sigReady(t);
  {const[x,y]=isoP(57.3,23.9,34);L.push([57.3+23.9+6,()=>{label(c,rd?'Dinleme istasyonu · sinyal hazır':'Dinleme istasyonu',x,y+6);if(rd){const[bx,by]=isoP(SIGD[0][0],SIGD[0][1],118);bubble(c,bx,by+Math.sin(T*3)*2,'aytasi','!')}}])}}
 function sigTap(w){for(const[a,b,sc]of SIGD){const[x,y]=isoP(a,b);if(Math.abs(w.x-x)<32*sc&&w.y<y+10&&w.y>y-92*sc){sigCollect();return true}}
  for(let z=0;z<=24;z+=6){const{i,j}=toTile(w.x,w.y+z);if(i>SIGH.i-.2&&i<SIGH.i+SIGH.w+.2&&j>SIGH.j-.2&&j<SIGH.j+SIGH.h+.2){sigCollect();return true}}return false}
-const ELV={i:41.6,j:14.8,R:1.7},ELV_R=2400000,ELV_UP=9000;
+const ELV={i:41.6,j:14.8,R:1.7},ELV_R=7200000,ELV_UP=9000;
 function elvU(t){const P_=S.pv;if(!P_.elv)P_.elv=t-ELV_R;const e=t-P_.elv;return e>=ELV_R?0:e<ELV_UP?(e/ELV_UP):1-(e-ELV_UP)/(ELV_R-ELV_UP)}
 function elvReady(t){const P_=S.pv;if(!P_.elv)P_.elv=t-ELV_R;return t-P_.elv>=ELV_R}
 function elvCollect(){const t=now(),P_=S.pv;if(!elvReady(t)){const m=Math.max(1,Math.ceil((P_.elv+ELV_R-t)/60000));toast(t-P_.elv<ELV_UP?'Kapsül yörüngeye tırmanıyor…':`Kargo kapsülü yörüngeden iniyor · ${m} dk`);sfx.pop();return}
@@ -7534,7 +7534,7 @@ function pvElv(c,L,inV,T,t){if(!inV(ELV.i,ELV.j))return;const rd=elvReady(t),d=P
  L.push([ELV.i+ELV.j+.5,()=>elvTower(c,T,t,rd)]);
  {const[x,y]=isoP(ELV.i,ELV.j+ELV.R+.3,0);L.push([ELV.i+ELV.j+6,()=>{{const P_=S.pv,e=t-(P_.elv||0);label(c,rd?'Yörünge asansörü · kargo hazır':e<ELV_UP?'Yörünge asansörü · kapsül yükseliyor':`Yörünge asansörü · kapsül iniyor ${Math.max(1,Math.ceil((P_.elv+ELV_R-t)/60000))} dk`,x,y+8)}if(rd){const[bx,by]=isoP(ELV.i,ELV.j,142);bubble(c,bx,by+Math.sin(T*3)*2,'aytasi','!')}}])}}
 function elvTap(w){const[x,y]=isoP(ELV.i,ELV.j);if(Math.abs(w.x-x)<52&&w.y<y+24&&w.y>y-130){elvCollect();return true}return false}
-const KMS={i:39.8,j:28.15,w:3.3,h:2.8},KMS_R=480000,KMS_MAX=6,KMEG=[[1.75,1.75],[.45,1.75],[2.4,.75],[2.6,1.15],[.5,2.35],[2.8,2.5]];
+const KMS={i:39.8,j:28.15,w:3.3,h:2.8},KMS_R=1440000,KMS_MAX=6,KMEG=[[1.75,1.75],[.45,1.75],[2.4,.75],[2.6,1.15],[.5,2.35],[2.8,2.5]];
 function kmsAmt(t){const P_=S.pv;if(!P_.kms)P_.kms=t;return Math.min(KMS_MAX,Math.floor((t-P_.kms)/KMS_R))}
 function kmsCollect(){const t=now(),P_=S.pv,n=kmsAmt(t);if(n<1){toast(`Mutant tavuklar yumurtluyor · yeni yumurtaya ${Math.max(1,Math.ceil((KMS_R-(t-P_.kms)%KMS_R)/60000))} dk`);sfx.pop();return}
  const a=n*7;P_.ay+=a;P_.kms=n>=KMS_MAX?t:P_.kms+n*KMS_R;stat('kumes');const[x,y]=isoP(KMS.i+KMS.w/2,KMS.j+KMS.h/2,30);flt(x,y,'+'+a,'aytasi');burst(x,y,'#9aff6a',18,44);burst(x,y,'#ff7af0',10,30);pvAyS=-1;
@@ -7589,7 +7589,7 @@ function pvKms(c,L,inV,T,t){const K=KMS;if(!inV(K.i+K.w/2,K.j+K.h/2))return;cons
  L.push([K.i+K.j+K.w+K.h-.05,()=>kmsFence(c,T,true)]);
  {const[x,y]=isoP(K.i+K.w/2,K.j+K.h+.4,0);L.push([K.i+K.j+K.w+K.h+5,()=>{label(c,n>0?`Mutant kümes · ${n} yumurta`:'Mutant kümes',x,y+6);if(n>=3){const[bx,by]=isoP(K.i+.95,K.j+.8,58);bubble(c,bx,by+Math.sin(T*3)*2,'aytasi',n)}}])}}
 function kmsTap(w){for(let z=0;z<=30;z+=6){const{i,j}=toTile(w.x,w.y+z);if(i>KMS.i-.2&&i<KMS.i+KMS.w+.2&&j>KMS.j-.2&&j<KMS.j+KMS.h+.2){kmsCollect();return true}}return false}
-const WRK={i:49,j:34.6,R:1.6},WRK_R=1800000,WRDB=[[-1.9,.9],[1.4,1.5],[-.6,2],[2,-.4],[-2.2,-.8]];
+const WRK={i:49,j:34.6,R:1.6},WRK_R=5400000,WRDB=[[-1.9,.9],[1.4,1.5],[-.6,2],[2,-.4],[-2.2,-.8]];
 function wrkReady(t){const P_=S.pv;if(P_.wrk===undefined)P_.wrk=t-WRK_R*.5;return t-P_.wrk>=WRK_R}
 function wrkCollect(){const t=now(),P_=S.pv;if(!wrkReady(t)){toast(`Hurda dronu enkazı tarıyor · ${Math.max(1,Math.ceil((P_.wrk+WRK_R-t)/60000))} dk`);sfx.pop();return}
  const a=40+((Math.random()*31)|0);P_.ay+=a;P_.wrk=t;stat('enkaz');const[x,y]=isoP(WRK.i,WRK.j,40);flt(x,y,'+'+a,'aytasi');burst(x,y,'#ffb04a',16,44);burst(x,y,'#7ae8ff',12,36);pvAyS=-1;
@@ -7636,7 +7636,7 @@ function eastTap(w){const R_=rkState();if(dkrTap(w))return true;if(swpTap(w))ret
  return false}
 if(window.__yc)Object.assign(window.__yc,{fnShow,fnClean,NPF,npRq,npGive,npChat,openNp,npAt,npTag,openAdos,adosAt,WN});if(window.__yc)Object.assign(window.__yc,{gyEst,gyOpen,kayExport,kayDecode,gyApply,gyMake,menuAct,syncA,RT,SIGNED,RBF,RBF_R,rbfReady,rbfCollect,rbfTap,PLZ,PLZ_R,plzReady,plzCollect,plzTap,PVW_:()=>PVW});if(window.__yc)Object.assign(window.__yc,{hullR,boat,truckO:()=>truck,drawTruck,upBld,upLv,upF,upCost,UPM,upFlag,dprGov,DPG,getDPR:()=>dpr,getDPRMAX:()=>DPRMAX,MAD,MAD_R,madReady,madCollect,madTap,PVH_:()=>PVH,YUV,MYN,SPATH,inSwp,mynUse,yuvBurn,swpTap,mynReady,yuvReady,KRP,PLB,GRF,krpReady,krpCollect,plbUse,grvTap,pvSpawn,zKill,ZT});if(window.__yc)Object.assign(window.__yc,{VINE_T,PINE_T,PALM_T,TRP_T,YC_T,CITY,tkShell});if(window.__yc)Object.assign(window.__yc,{riverFx,IW,IWD,iwArc,iwObs,person,aliBal,surfB,cone,WKR,WKP,WKF,wkOn,BW,BWZ,bwStep,VSPOT,VWAY,moveV,TW,FW,V,CU,CU_HLP,CU_HSN,WNC,WRK,WRK_R,wrkReady,wrkCollect,wrkTap,KMS,KMS_R,KMS_MAX,kmsAmt,kmsCollect,kmsTap,ELV,ELV_R,ELV_UP,elvU,elvReady,elvCollect,elvTap,SIGD,SIGH,SIG_R,sigReady,sigCollect,sigTap,BIO,BIO_R,bioAmt,bioCollect,bioTap,RKP,SFARM,HNG,rkState,rkLaunch,rkCollect,sfAmt,sfCollect,eastTap,openRocket,pvEastScene});
 /* =================== PARALEL EVREN: GÜNEY KIYISI (radar, tank, fener) =================== */
-const RADAR={i:4.6,j:39.2,w:3,h:2.6,ht:40},TANKG={i:26,j:37.4,w:3,h:2.6,ht:40},LIGHT={i:2.2,j:46},TKR=[[29.7,38.7],[29.7,40.5],[9.4,40.5],[29.7,40.5],[29.7,27.1],[22,27.1],[30.55,27.1],[30.55,16.2],[30.55,27.1],[43.45,27.1],[43.45,24.4],[43.45,27.1],[56.95,27.1],[56.95,10.4],[56.95,27.1],[56.95,30.6],[56.95,27.1],[61.4,27.1]],RD_CD=180000,TK_C=250,TK_MAX=8,
+const RADAR={i:4.6,j:39.2,w:3,h:2.6,ht:40},TANKG={i:26,j:37.4,w:3,h:2.6,ht:40},LIGHT={i:2.2,j:46},TKR=[[29.7,38.7],[29.7,40.5],[9.4,40.5],[29.7,40.5],[29.7,27.1],[22,27.1],[30.55,27.1],[30.55,16.2],[30.55,27.1],[43.45,27.1],[43.45,24.4],[43.45,27.1],[56.95,27.1],[56.95,10.4],[56.95,27.1],[56.95,30.6],[56.95,27.1],[61.4,27.1]],RD_CD=900000,TK_C=250,TK_MAX=8,
  SDT=[[8.8,45.2],[16,38.8],[23.4,46.4],[34.2,40.6],[38.4,46.4],[13.8,46.8],[19.6,41.6],[36.6,37.6]],SCAR=[[12.2,42.4,1],[20.8,44.4,0],[35.4,44.8,2]];
 let TANK={s:0,dir:1,ang:-2.4,cd:1,fl:0,i:TKR[0][0],j:TKR[0][1],mv:0,aj:true},TSH=[];
 const sIn=(o,i,j,m=.4)=>i>o.i-m&&i<o.i+o.w+m&&j>o.j-m&&j<o.j+o.h+m,sBusy=(i,j)=>v59Busy(i,j)||(i>28.9&&i<30.5&&j>26.8&&j<38.6)||sIn(RADAR,i,j,.8)||sIn(TANKG,i,j,.6)||(i>28.9&&i<31&&j>37.3&&j<40.2)||Math.hypot(i-LIGHT.i,j-LIGHT.j)<1.6||SDT.some(([a,b])=>Math.hypot(i-a,j-b)<.9)||SCAR.some(([a,b])=>Math.hypot(i-a,j-b)<1);
@@ -7808,7 +7808,7 @@ function tkShell(c,m){const d=P(c),u=Math.min(1,m.t/m.dur),[ax,ay]=isoP(m.i0,m.j
  c.restore()}
 function tankAfter(c,T){const d=P(c);for(const m of MGT){const[x1,y1]=isoP(m.i0,m.j0,24),[x2,y2]=isoP(m.i1,m.j1,10);d.s('rgba(255,240,150,.85)',1.4);d.l(x1+(x2-x1)*.35,y1+(y2-y1)*.35,x2,y2);d.f('rgba(255,230,120,.8)');d.e(x2,y2,2,1.4)}for(const m of TSH)tkShell(c,m)}
 function openRadar(){sheet('Radar üssü',()=>{const P_=S.pv,t=now(),w=P_.rd>t;return `<div class="say">${img('radar')}<div><b>“Komutanım, radar ekranında yaklaşan dalgayı görüyorum. İstersen merkezden erzak paraşütü isteyebilirim.”</b><small> Radar subayı</small></div></div>
-<div class="row">${img('kasa')}<div class="t"><b>Erzak paraşütü</b><small>Güney kıyısına erzak sandığı iner: ay taşı, ektoplazma ve bazen zombi dişi · 3 dakikada bir</small></div><button class="gold" data-a="rdC" ${w||P_.drp?'disabled':''}>${P_.drp?'Sandık sahada':w?Math.ceil((P_.rd-t)/1000)+' sn':'Erzak iste'}</button></div>
+<div class="row">${img('kasa')}<div class="t"><b>Erzak paraşütü</b><small>Güney kıyısına erzak sandığı iner: ay taşı, ektoplazma ve bazen zombi dişi · 15 dakikada bir</small></div><button class="gold" data-a="rdC" ${w||P_.drp?'disabled':''}>${P_.drp?'Sandık sahada':w?fmtD(P_.rd-t):'Erzak iste'}</button></div>
 <div class="row">${img('ektoplazma')}<div class="t"><b>Radar: Dalga ${P_.wn+1}</b><small>${waveInfo(P_.wn+1)}</small></div></div>`})}
 function rdCall(){const P_=S.pv,t=now();if(P_.rd>t||P_.drp){sfx.no();return}let i=10,j=43;for(let n=0;n<30;n++){const a=3+Math.random()*22,b=37.8+Math.random()*8.6;if(!sBusy(a,b)){i=a;j=b;break}}
  P_.rd=t+RD_CD;P_.drp={i,j,at:t};stat('erzak');toast('Erzak uçağı yolda! Paraşüt güney kıyısına iniyor.');sfx.lvl();closeSheet();const[x,y]=isoP(i,j);cam.x=x;cam.y=y-40;clampCam()}
