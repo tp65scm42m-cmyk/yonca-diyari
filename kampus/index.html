@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kampüs Hayatı</title>
+<meta name="claude:search" content="Kampüs Hayatı, telefonda oynanan 3D üniversite yaşam oyunu. Oyuncu renkli bir kampüste joystick ile gezer, derslere ve sınavlara girer, arkadaşlarıyla takılır, kafede çalışır, görev yapar; para, enerji, tokluk ve neşesini dengeler. Türkçe yaşam simülasyonu, student life sim.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kampüs Hayatı">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="ikon-192.png?v=1"><link rel="apple-touch-icon" href="ikon-192.png?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/oyun.css?v=1">
+</head>
+<body class="giris">
+<div id="oyun">
+<canvas id="sahne" aria-label="3D kampüs"></canvas>
+
+<section id="acilis">
+  <h1>Kampüs<br>Hayatı</h1>
+  <p id="yukleniyor">Kampüs kuruluyor…</p>
+  <div id="acilisDugme" hidden></div>
+</section>
+
+<div id="soz" hidden></div>
+<div id="hud">
+  <div id="ust">
+    <div id="durum">
+      <div id="satir1"><b id="saat"></b><span id="gun"></span></div>
+      <div class="bar" id="bEnerji"></div><div class="bar" id="bTokluk"></div><div class="bar" id="bNese"></div>
+    </div>
+    <div id="tuslar"><button id="gozDugme"></button><button id="telDugme" aria-label="Telefonu aç"></button></div>
+    <div id="sag">
+      <div id="para"></div>
+      <canvas id="harita" width="208" height="208" aria-label="Kampüs haritası"></canvas>
+    </div>
+  </div>
+  <button id="gorevCip"></button>
+  <div id="esCip" hidden></div>
+  <div id="eylem"></div>
+</div>
+<div id="cubuk" hidden><i></i></div>
+<div id="basketUi" hidden><p id="basketYazi"></p><div id="guc"><i id="yesil"></i><b id="imlec"></b></div><button id="atDugme">At!</button></div>
+<div id="bildirim" aria-live="polite"></div>
+<div id="perde" hidden></div>
+<div id="gecis"><p></p></div>
+</div>
+
+<script>
+addEventListener('error', e => { const y = document.getElementById('yukleniyor'); if (y && !window.HAZIR) { y.hidden = false; y.textContent = 'Oyun açılamadı: ' + (e.message || 'bir dosya yüklenemedi') + '. Sayfayı yenilemeyi dene.'; } }, true);
+</script>
+<script src="vendor/three-0.180.0.min.js"></script>
+<script src="js/veri.js?v=1"></script>
+<script src="js/dunya.js?v=1"></script>
+<script src="js/arayuz.js?v=1"></script>
+<script src="js/oyun.js?v=1"></script>
+</body>
+</html>

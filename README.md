@@ -12,3 +12,14 @@ Tarayıcıda oynanan izometrik çiftlik oyunu. Kurulum gerekmez.
 **Android (Chrome):** Oyun linkini Chrome'da aç → sağ üstteki **⋮** menüsü → **Uygulamayı yükle** (ya da **Ana ekrana ekle**).
 
 Ana ekrandaki Yonca Diyarı ikonuna dokununca oyun tam ekran açılır. Bir kez açıldıktan sonra internet olmadan da oynanabilir. Ekranı yan çevir.
+
+# Kampüs Hayatı
+
+`kampus/` klasöründeki 3D üniversite yaşam oyunu. Yatay oynanır, kurulum gerekmez. `main` dalına alınınca adresi: https://tp65scm42m-cmyk.github.io/yonca-diyari/kampus/
+
+- `js/veri.js`: sorular, arkadaşlar, konuşmalar, görevler ve fiyatlar
+- `js/dunya.js`: 3D kampüs, ışık, karakter modelleri
+- `js/arayuz.js`: pencereler, sınav, kafe vardiyası, karakter tasarımı
+- `js/oyun.js`: oyun kuralları, kontroller, kamera, kayıt
+
+Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını artır; yoksa telefonlar eski sürümü önbellekten açar.
