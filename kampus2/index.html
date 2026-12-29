@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kampüs Hayatı 2</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kampüs 2">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="ikon-192.png?v=1"><link rel="apple-touch-icon" href="ikon-192.png?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style id="kilitStil">
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#1f2a4d;color:#fff;font:600 17px/1.35 "Baloo 2",ui-rounded,system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+#kilit{width:min(100%,360px)}
+#kilit h1{margin:0 0 4px;font-size:46px;line-height:.9;font-weight:800;letter-spacing:-.02em}#kilit p{margin:0 0 18px;color:#cdd4f0}
+#kilit label{display:block;margin-bottom:6px}#kilit input{width:100%;min-height:56px;border:0;border-radius:18px;background:#fffaf0;color:#1f2a4d;padding:6px 18px;font:700 20px/1 "Baloo 2",system-ui,sans-serif}
+#kilit button{width:100%;min-height:56px;margin-top:12px;border:0;border-radius:18px;background:#ff5a3c;color:#fff;font:800 20px/1 "Baloo 2",system-ui,sans-serif;box-shadow:0 5px 0 #b93620;cursor:pointer}#kilit button:disabled{opacity:.6}
+#kilit input:focus-visible,#kilit button:focus-visible{outline:3px solid #ffc62b;outline-offset:2px}
+#kilitMesaj{min-height:24px;margin:12px 0 0!important;color:#ffb3a0!important}
+</style>
+</head>
+<body>
+<form id="kilit">
+  <h1>Kampüs Hayatı 2</h1>
+  <p>Bu oyun özel. Girmek için şifreni yaz.</p>
+  <label for="sifre">Şifre</label>
+  <input id="sifre" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <button id="gir">Gir</button>
+  <p id="kilitMesaj" role="status"></p>
+</form>
+<script src="kutu.js?v=17fca2fa"></script>
+<script>
+(() => {
+  const el = id => document.getElementById(id), YER = 'kampus2-anahtar', ham = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), K = window.KUTU;
+  const mesaj = s => el('kilitMesaj').textContent = s, hafiza = { al() { try { return localStorage.getItem(YER); } catch { return null; } }, koy(v) { try { v ? localStorage.setItem(YER, v) : localStorage.removeItem(YER); } catch { /* gizli sekme */ } } };
+  window.KILITLE = () => { hafiza.koy(null); location.reload(); };
+  async function turet(sifre) {
+    const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(sifre.toLowerCase().replace(/[^a-z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: ham(K.tuz), iterations: K.tur }, k, 256));
+  }
+  async function coz(bit) { const k = await crypto.subtle.importKey('raw', bit, 'AES-GCM', false, ['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ham(K.iv) }, k, ham(K.veri)))); }
+  function ac(d) {
+    const st = document.createElement('style'); st.textContent = d['css/oyun.css']; const html = d['index.html'], sayfa = new DOMParser().parseFromString(html, 'text/html'); el('kilitStil').remove(); document.head.append(st);
+    const govde = sayfa.getElementById('oyun'); document.body.className = 'giris'; el('kilit').remove(); document.body.append(document.importNode(govde, true));
+    const hata = m => { const y = el('yukleniyor'); if (y && !window.HAZIR) { y.hidden = false; y.textContent = 'Oyun açılamadı: ' + m + '. Sayfayı yenilemeyi dene.'; } }; addEventListener('error', e => hata(e.message || 'bir dosya yüklenemedi'), true);
+    const uc = document.createElement('script'); uc.src = 'vendor/three-0.180.0.min.js'; uc.onerror = () => hata('3D kütüphanesi yüklenemedi');
+    uc.onload = () => { for (const s of sayfa.querySelectorAll('script[src^="js/"]')) { const e = document.createElement('script'); e.textContent = d[s.getAttribute('src')]; document.body.append(e); } }; document.body.append(uc);
+  }
+  if (!K) return mesaj('Oyun dosyası yüklenemedi. Sayfayı yenile.'); if (!window.crypto || !crypto.subtle) return mesaj('Tarayıcın bu oyunu açamıyor. Adresin https ile başladığından emin ol.');
+  el('kilit').onsubmit = async e => {
+    e.preventDefault(); if (!el('sifre').value.trim()) return mesaj('Önce şifreni yaz.'); el('gir').disabled = true; mesaj('Açılıyor…');
+    try { const b = await turet(el('sifre').value), d = await coz(b); hafiza.koy(btoa(String.fromCharCode(...b))); el('sifre').blur(); ac(d); } catch { el('gir').disabled = false; mesaj('Şifre yanlış, tekrar dene.'); el('sifre').select(); }
+  };
+  const k = hafiza.al(); if (k) coz(ham(k)).then(ac).catch(() => hafiza.koy(null));
+})();
+</script>
+</body>
+</html>

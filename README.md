@@ -24,3 +24,10 @@ Ana ekrandaki Yonca Diyarı ikonuna dokununca oyun tam ekran açılır. Bir kez 
 - `js/oyun.js`: oyun kuralları, kontroller, kamera, kayıt
 
 Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını artır; yoksa telefonlar eski sürümü önbellekten açar.
+
+## Kampüs Hayatı 2
+
+`kampus2/` şifreyle açılan özel sürümdür. Depo herkese açık olduğu için kaynağı şifrelenmiş olarak `kutu.js` içinde durur; şifre depoda yoktur.
+
+- Kaynağı açmak: `SIFRE='…' node kampus2/paket.mjs ac` (dosyalar `kampus2/kaynak/` içine çıkar, git'e girmez)
+- Değişiklikten sonra kilitlemek: `SIFRE='…' node kampus2/paket.mjs kilitle` (`?v=` sürümü kendiliğinden değişir)
