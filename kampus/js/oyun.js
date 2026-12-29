@@ -476,7 +476,8 @@ function kare(simdi) {
   } else if (!basket) ben.hiz = 0;
   if (!oyunda) { if (!penAcik) kam.yaw += dt * 0.07; }
   canlandir(ben, oyunda && penAcik && $('perde').className !== 'saydam' ? 0 : dt); sozGuncelle(dt); if (basket) basketKare(dt); dostGuncelle(penAcik && oyunda ? 0 : dt); gezenGuncelle(dt);
-  { const tek = penAcik && $('perde').className === 'saydam'; DID.forEach(id => dostlar[id].o.kok.visible = !tek && dostlar[id].o.gor !== false); if (tek || ic) gezenler.forEach(n => n.o.kok.visible = false); icKisiGuncelle(dt, tek); } // tasarım ekranında kadraj temiz dunyaCanlan(zaman, dt);
+  { const tek = penAcik && $('perde').className === 'saydam'; DID.forEach(id => dostlar[id].o.kok.visible = !tek && dostlar[id].o.gor !== false); if (tek || ic) gezenler.forEach(n => n.o.kok.visible = false); icKisiGuncelle(dt, tek); } // tasarım ekranında kadraj temiz
+  dunyaCanlan(zaman, dt);
   if (!oyunda && !penAcik) { kamera.position.set(Math.sin(kam.yaw) * 44, 17, Math.cos(kam.yaw) * 44); kamera.lookAt(0, 6, 0); kam.g.copy(kamera.position); kam.t.set(0, 3, 0); } else kameraKur(dt);
   const h = oyunda && !basket && hedefYer(); ok.visible = hedefHalka.visible = !!h; if (h) { ok.position.set(h.x, (h.kisi ? 3.7 : 4) + Math.sin(zaman * 3.5) * 0.3, h.z); hedefHalka.position.set(h.x, ic ? 0.07 : 0.17, h.z); ok.scale.setScalar(ic ? 0.55 : 1); if (ic) hedefHalka.scale.multiplyScalar(0.55); if (ic) ok.position.y -= 0.5; }
   if (oyunda && (hudSay += dt) > 0.12) { hudSay = 0; if (!penAcik) { hudCiz(); eylemBul(); if (h) { const a = Math.atan2(h.x - ben.x, h.z - ben.z), y = $('gorevCip').querySelector('.yon svg'); if (y) y.style.transform = `rotate(${Math.PI - a + kam.yaw}rad)`; } } haritaCiz(); }
