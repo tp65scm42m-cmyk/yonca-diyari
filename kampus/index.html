@@ -13,7 +13,7 @@
 <link rel="icon" href="ikon-192.png?v=1"><link rel="apple-touch-icon" href="ikon-192.png?v=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/oyun.css?v=1">
+<link rel="stylesheet" href="css/oyun.css?v=2">
 </head>
 <body class="giris">
 <div id="oyun">
@@ -53,9 +53,10 @@
 addEventListener('error', e => { const y = document.getElementById('yukleniyor'); if (y && !window.HAZIR) { y.hidden = false; y.textContent = 'Oyun açılamadı: ' + (e.message || 'bir dosya yüklenemedi') + '. Sayfayı yenilemeyi dene.'; } }, true);
 </script>
 <script src="vendor/three-0.180.0.min.js"></script>
-<script src="js/veri.js?v=1"></script>
-<script src="js/dunya.js?v=1"></script>
-<script src="js/arayuz.js?v=1"></script>
-<script src="js/oyun.js?v=1"></script>
+<script src="js/veri.js?v=2"></script>
+<script src="js/dunya.js?v=2"></script>
+<script src="js/arayuz.js?v=2"></script>
+<script src="js/icmekan.js?v=2"></script>
+<script src="js/oyun.js?v=2"></script>
 </body>
 </html>

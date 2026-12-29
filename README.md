@@ -19,6 +19,7 @@ Ana ekrandaki Yonca Diyarı ikonuna dokununca oyun tam ekran açılır. Bir kez 
 
 - `js/veri.js`: sorular, arkadaşlar, konuşmalar, görevler ve fiyatlar
 - `js/dunya.js`: 3D kampüs, ışık, karakter modelleri
+- `js/icmekan.js`: yurt odası, sınıf ve kafenin içi
 - `js/arayuz.js`: pencereler, sınav, kafe vardiyası, karakter tasarımı
 - `js/oyun.js`: oyun kuralları, kontroller, kamera, kayıt
 

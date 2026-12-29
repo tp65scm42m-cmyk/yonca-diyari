@@ -36,9 +36,9 @@ function konfeti() {
   for (let i = 0; i < 46; i++) { const k = document.createElement('i'); k.className = 'konfeti'; k.style.cssText = `left:${Math.random() * 100}%;background:${sec(['#ff5a3c', '#ffc62b', '#1f9e6d', '#2f6fde', '#fff'])};animation-delay:${Math.random()}s`; $('oyun').append(k); setTimeout(() => k.remove(), 3800); }
 }
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-async function gecis(yazi, ara) {
+async function gecis(yazi, ara, sure = 850) {
   $('gecis').firstChild.textContent = yazi; $('gecis').classList.add('acik'); await bekle(320);
-  try { ara && ara(); } finally { await bekle(850); $('gecis').classList.remove('acik'); }
+  try { ara && ara(); } finally { await bekle(sure); $('gecis').classList.remove('acik'); }
 }
 
 /* pencere: aynı anda tek tane; açıkken oyun saati durur */
