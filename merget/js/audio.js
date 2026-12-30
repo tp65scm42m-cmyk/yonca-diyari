@@ -23,7 +23,7 @@ const SND = (() => {
   function hiss(v, d, hz, type = 'lowpass', at = 0) { if (!ac) return; const s = src(), f = ac.createBiquadFilter(); f.type = type; f.frequency.value = hz; s.connect(f).connect(env(v, 0.005, d, at)); s.start(ac.currentTime + at, Math.random() * 2, d + 0.1); }
   function tone(hz, v, d, type = 'sine', to = hz, at = 0) { if (!ac) return; const o = ac.createOscillator(), n = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(hz, n); o.frequency.exponentialRampToValueAtTime(to, n + d); o.connect(env(v, 0.008, d, at)); o.start(n); o.stop(n + d + 0.1); }
   /* kayıtlar */
-  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti', 'nefes1', 'nefes2', 'nefes3', 'nefes4', 'adim', 'gicirti', 'kapi', 'yagmur', 'gece', 'lamba', 'zil1', 'zil2']; let rg = null, rgN = 1; let windG, humS, bed = null, deep = 1; let rainF = null, rainR = null; let lastF = 0; let br = null, lastN = 0; let lastS = '', atS = -9, atW = -9, pitch = 1;
+  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti', 'nefes1', 'nefes2', 'nefes3', 'nefes4', 'adim', 'gicirti', 'kapi', 'yagmur', 'gece', 'lamba', 'zil1', 'zil2', 'kutu']; let mb = null, mbAt = 0, mbR = null; let rg = null, rgN = 1; let windG, humS, bed = null, deep = 1; let rainF = null, rainR = null; let lastF = 0; let br = null, lastN = 0; let lastS = '', atS = -9, atW = -9, pitch = 1;
   function loadClips() { for (const f of FILES) fetch(`assets/ses/${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((r, j) => ac.decodeAudioData(b, r, j))).then(b => { CL[f] = b; if (f === 'gece') { bed = loop(b, 0.62, 22.3, amb); bed.playbackRate.value = deep; windG.gain.setTargetAtTime(0.07, ac.currentTime, 1); } if (f === 'lamba') { loop(b, 0.4, 9.302517, hum); humS.gain.setTargetAtTime(0, ac.currentTime, 0.2); } }).catch(() => { /* yedek ses çalar */ }); }
   function loop(b, v, end, to) { const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.loop = true; q.loopStart = 0.3; q.loopEnd = end; g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, 0.8); q.connect(g).connect(to); q.start(0, 0.3); return q; }
   function clip(n, v, rate = 1, cut = 0) { const b = CL[n]; if (!ac || !b) return false; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = rate; g.gain.value = v; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; q.connect(f).connect(g); } else q.connect(g); g.connect(out); q.start(); return true; }
@@ -59,7 +59,20 @@ const SND = (() => {
     /* duvardaki eski telefon: uzaklaştıkça kısılır ve boğulur; açılınca hangup keser */
     ring(far = 0) { const b = CL['zil' + (rgN = 3 - rgN)]; if (b) { this.hangup(); const q = ac.createBufferSource(), f = ac.createBiquadFilter(); rg = ac.createGain(); q.buffer = b; q.playbackRate.value = 0.94 * deep; f.type = 'lowpass'; f.frequency.value = 9000 - 7800 * far; rg.gain.value = 0.55 - 0.33 * far; q.connect(f).connect(rg).connect(out); q.start(); return; } for (const a of [0, 0.42]) for (let i = 0; i < 9; i++) tone(i % 2 ? 1180 : 980, 0.09, 0.035, 'square', i % 2 ? 1180 : 980, a + i * 0.036); },
     knock(n = 3) { for (let i = 0; i < n; i++) { tone(430, 0.3, 0.07, 'triangle', 210, i * 0.34); hiss(0.6, 0.04, 1500, 'bandpass', i * 0.34); tone(120, 0.6, 0.1, 'sine', 60, i * 0.34); hiss(0.3, 0.06, 700, 'lowpass', i * 0.34); } },
-    musicbox(i) { const m = [76, 83, 81, 79, 76, 74, 71, 74, 76, 79, 83, 86, 84, 83, 79, 76], h = 440 * 2 ** ((m[i % 16] - 69 - (i % 7 === 5 ? 1 : 0)) / 12); tone(h, 0.09, 1.1, 'sine', h * 0.985); tone(h * 3.01, 0.025, 0.4); },
+    /* June'un müzik kutusu. Her çağrı kaydı bir saniye daha yürütür; çağrı kesilince kurgusu biter gibi yavaşlayıp susar, sonra kaldığı yerden sürer. */
+    musicbox(i, far = 0, back = false) {
+      if (CL.kutu) {
+        const n = ac.currentTime;
+        if (!mb || mb.back !== back) {
+          if (mb) mb.end(); let b = CL.kutu; if (back) { if (!mbR) { mbR = ac.createBuffer(1, b.length, b.sampleRate); mbR.getChannelData(0).set(b.getChannelData(0).slice().reverse()); } b = mbR; }
+          const q = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), r = 0.98 * deep, me = mb = { q, f, g, back, t0: n - mbAt / r }; q.buffer = b; q.loop = true; q.playbackRate.value = r; f.type = 'lowpass'; f.frequency.value = far ? 900 : 12000; g.gain.value = 0; q.connect(f).connect(g).connect(out); q.start(0, mbAt % b.duration);
+          me.end = () => { const t = ac.currentTime; clearTimeout(me.tm); mbAt = ((t - me.t0) * r) % b.duration; q.playbackRate.setTargetAtTime(r * 0.72, t, 0.25); g.gain.setTargetAtTime(0, t, 0.16); q.stop(t + 1.2); if (mb === me) mb = null; };
+        }
+        mb.g.gain.setTargetAtTime(far ? 0.3 : 0.5, n, 0.05); mb.f.frequency.setTargetAtTime(far ? 900 : 12000, n, 0.2); clearTimeout(mb.tm); mb.tm = setTimeout(mb.end, 1000); return;
+      }
+      const m = [76, 83, 81, 79, 76, 74, 71, 74, 76, 79, 83, 86, 84, 83, 79, 76], h = 440 * 2 ** ((m[i % 16] - 69 - (i % 7 === 5 ? 1 : 0)) / 12); tone(h, 0.09, 1.1, 'sine', h * 0.985); tone(h * 3.01, 0.025, 0.4);
+    },
+    unbox() { if (mb) mb.end(); },
     static(v = 0.12, d = 0.4) { hiss(v, d, 2600, 'highpass'); hiss(v, d * 0.5, 900, 'bandpass', d * 0.4); },
     roll() { for (let i = 0; i < 12; i++) hiss(0.09, 0.05, 900 + i * 40, 'bandpass', i * 0.09); }, drip() { tone(900, 0.12, 0.08, 'sine', 1700); },
     /* yağmur: içeride çatıdan boğuk, dışarıda açık. Dosyanın sonu başını tekrar eder, döngünün eki duyulmaz. */
