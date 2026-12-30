@@ -31,3 +31,14 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 
 - Kaynağı açmak: `SIFRE='…' node kampus2/paket.mjs ac` (dosyalar `kampus2/kaynak/` içine çıkar, git'e girmez)
 - Değişiklikten sonra kilitlemek: `SIFRE='…' node kampus2/paket.mjs kilitle` (`?v=` sürümü kendiliğinden değişir)
+
+# Merget
+
+`merget/` klasöründeki birinci şahıs 3D korku oyunu. Dil: İngilizce (varsayılan) ve Türkçe. `main` dalına alınınca adresi: https://tp65scm42m-cmyk.github.io/yonca-diyari/merget/
+
+- `js/text.js`: bütün yazılar, `[İngilizce, Türkçe]` çiftleri
+- `js/audio.js`: kodla üretilen sesler
+- `js/world.js`: benzinlik, orman, ışıklar, insanlar ve araçlar
+- `js/game.js`: kontroller, görevler (`steps`), korkutmalar (`SC`), kovalamaca ve görüntü
+
+Three.js `kampus/vendor/` klasöründen gelir. Bir dosyayı değiştirince `merget/index.html` içindeki `?v=` sayısını artır.
