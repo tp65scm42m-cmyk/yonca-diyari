@@ -23,13 +23,15 @@ const SND = (() => {
   function hiss(v, d, hz, type = 'lowpass', at = 0) { if (!ac) return; const s = src(), f = ac.createBiquadFilter(); f.type = type; f.frequency.value = hz; s.connect(f).connect(env(v, 0.005, d, at)); s.start(ac.currentTime + at, Math.random() * 2, d + 0.1); }
   function tone(hz, v, d, type = 'sine', to = hz, at = 0) { if (!ac) return; const o = ac.createOscillator(), n = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(hz, n); o.frequency.exponentialRampToValueAtTime(to, n + d); o.connect(env(v, 0.008, d, at)); o.start(n); o.stop(n + d + 0.1); }
   /* kayıtlar */
-  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti', 'nefes1', 'nefes2', 'nefes3', 'nefes4']; let br = null, lastN = 0; let lastS = '', atS = -9, atW = -9, pitch = 1;
+  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti', 'nefes1', 'nefes2', 'nefes3', 'nefes4', 'adim', 'gicirti', 'kapi']; let lastF = 0; let br = null, lastN = 0; let lastS = '', atS = -9, atW = -9, pitch = 1;
   function loadClips() { for (const f of FILES) fetch(`assets/ses/${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((r, j) => ac.decodeAudioData(b, r, j))).then(b => CL[f] = b).catch(() => { /* yedek ses çalar */ }); }
   function clip(n, v, rate = 1, cut = 0) { const b = CL[n]; if (!ac || !b) return false; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = rate; g.gain.value = v; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; q.connect(f).connect(g); } else q.connect(g); g.connect(out); q.start(); return true; }
   const rr = (a, b) => a + Math.random() * (b - a);
   function yell(v) { const L = FILES.filter(f => f[0] === 'c' && f !== lastS && CL[f]); if (!L.length) return false; if (ac.currentTime - atS < 0.35) return true; const f = L[Math.random() * L.length | 0]; lastS = f; atS = ac.currentTime; return clip(f, v, pitch * rr(0.93, 1.08)); }
   const api = {
     set pitch(v) { pitch = v; }, get clips() { return Object.keys(CL).length; },
+    /* tek adım: kayıttaki 10 adımdan biri; pan -1 sol, 1 sağ */
+    foot(v = 0.4, rate = 1, pan = 0, cut = 0) { const b = CL.adim; if (!ac) return; if (!b) return hiss(v * 0.5, 0.08, 340); let i; do i = Math.random() * 10 | 0; while (i === lastF); lastF = i; const q = ac.createBufferSource(), g = ac.createGain(); let n = q; q.buffer = b; q.playbackRate.value = rate * rr(0.94, 1.07); g.gain.value = v * 2.3 * rr(0.8, 1.1); if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; n = n.connect(f); } n = n.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(out); q.start(0, i * 0.45, 0.44); },
     /* arkandaki nefes: kulağın birine yakın; vuruş gelince bıçak gibi kesilir */
     breath(v = 0.5) { let i; do i = 1 + Math.random() * 4 | 0; while (i === lastN); const b = CL['nefes' + (lastN = i)]; if (!ac) return; if (!b) { hiss(0.2, 0.9, 700, 'bandpass'); hiss(0.13, 1.1, 420, 'bandpass', 1.2); return; } this.hold(); const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = pitch * rr(0.9, 1.05); g.gain.value = v; q.connect(g); if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = (Math.random() < 0.5 ? -1 : 1) * rr(0.35, 0.75); g.connect(p).connect(out); } else g.connect(out); q.start(); br = g; },
     hold() { if (br) { br.gain.setTargetAtTime(0, ac.currentTime, 0.03); br = null; } },
@@ -60,9 +62,9 @@ const SND = (() => {
     rain(v) { if (!ac) return; if (!rainG) { rainG = ac.createGain(); rainG.gain.value = 0; const s = src(true), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 900; s.connect(f).connect(rainG).connect(out); s.start(); } rainG.gain.setTargetAtTime(v, ac.currentTime, 0.5); },
     ambient(v, s = 0.4) { if (ac) amb.gain.setTargetAtTime(v, ac.currentTime, s); },
     hum(v) { if (ac) hum.gain.setTargetAtTime(v, ac.currentTime, 0.2); },
-    step(out) { hiss(0.12, 0.09, out ? 900 : 420); },
+    step(o, k = 0.5) { if (!CL.adim) return hiss(0.12, 0.09, o ? 900 : 420); this.foot(0.1 + 0.3 * k, o ? 0.8 : 0.9, 0, o ? 1100 : 2600); if (o) hiss(0.05, 0.09, 1400, 'bandpass'); },
     bell() { tone(1320, 0.12, 0.6); tone(1056, 0.12, 0.9, 'sine', 1056, 0.16); },
-    door() { tone(140, 0.05, 0.5, 'sawtooth', 210); hiss(0.1, 0.15, 500, 'lowpass', 0.4); },
+    door(slow) { if (clip(slow ? 'gicirti' : 'kapi', slow ? 0.6 : 0.3, slow ? rr(0.8, 1) : rr(1, 1.25))) { hiss(0.02, 0.08, 900); return; } tone(140, 0.05, 0.5, 'sawtooth', 210); hiss(0.1, 0.15, 500, 'lowpass', 0.4); },
     beep() { tone(1760, 0.09, 0.09, 'square'); }, ding() { tone(2093, 0.12, 0.9); tone(4186, 0.04, 0.5); }, drawer() { tone(1568, 0.1, 0.5); tone(2093, 0.1, 0.6, 'sine', 2093, 0.08); hiss(0.25, 0.18, 1200, 'bandpass', 0.12); this.thud(0.3); },
     click() { hiss(0.2, 0.04, 2500, 'highpass'); }, msg() { tone(880, 0.08, 0.12, 'square'); tone(1175, 0.08, 0.16, 'square', 1175, 0.13); },
     thud(v = 0.6) { tone(520, v * 0.5, 0.13, 'triangle', 190); hiss(v * 2, 0.09, 1100, 'bandpass'); tone(80, v, 0.3, 'sine', 35); hiss(v * 0.5, 0.2, 300); },
