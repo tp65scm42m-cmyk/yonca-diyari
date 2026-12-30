@@ -8,7 +8,7 @@ function makeMarket(X) {
   const DRY = [{ x: -1.7, z: 0.3, f: [-1.7, 1.2], lane: 0 }, { x: -2.6, z: 2.1, f: [-2.6, 1.2], lane: 2.5 }, { x: -3.3, z: -0.3, f: [-3.3, -1.2], lane: 0 }], ICE = [{ x: -2.3, z: -2.35, f: [-2.3, -3.6], lane: -2.35 }, { x: -3.9, z: -2.35, f: [-3.9, -3.6], lane: -2.35 }];
   const REST = [0.03, 0.12, 0.1], LB = [0.04, 0.3, 0.28], CARRY = [LB, null], BOTH = [LB, [0.02, 0.24, 0.16]], HOLD = [LB, [0.45, 0.1, 1.15]], GRAB = [LB, [1.35, 0.1, 0.15]], DROP = [[0.25, 0.22, 0.75], [0.55, -0.3, 0.85, 0.55]], TAKE = [[0.95, 0.12, 0.2], [0.95, 0.12, 0.2]], SCARED = [['What was that?', 'O neydi?'], ['Miss, are you all right? You screamed.', 'İyi misiniz? Çığlık attınız.'], ['Did the lights just...?', 'Işıklar az önce...?'], ['Who are you looking at?', 'Kime bakıyorsunuz?']];
   let busy = null, meshes = [], rows = [], total = 0;
-  const behind = () => inShop() && pl.z < 0.95 && pl.x > 1.9, ready = () => behind() && !X.scaring;
+  const behind = () => inShop() && pl.z < 0.95 && pl.x > 1.9, ready = () => behind() && (!X.scaring || X.stalk);
   function till() { const e = $('till'); e.hidden = !rows.length; e.replaceChildren(...rows.concat([[X.t(['TOTAL', 'TOPLAM']), total]]).map(([n, v]) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = n; b.textContent = money(v); d.append(a, b); return d; })); }
   const ring = (name, v) => { rows.push([X.t(name), v]); total = Math.round((total + v) * 100) / 100; SND.beep(); till(); };
   /* sepet sol elde, kese kâğıdı sağ elde: bileği izler ama hep dik durur */
