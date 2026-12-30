@@ -41,6 +41,7 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 - `js/world.js`: benzinlik, orman, ışıklar ve araçlar
 - `js/people.js`: gerçekçi insan modellerini yükler, yürütür ve konuşturur
 - `js/game.js`: kontroller, 1. gecenin görevleri, bütün korkutmalar (`SC`), avlanma (`hunt`) ve görüntü
+- `js/props.js`: eşyalar: alışveriş sepetleri, tuvalet, depo, kasa, kahve köşesi, bina dışı ayrıntıları
 - `js/market.js`: market: müşteriler, raflar, kasa, para üstü ve müşteri konuşmaları (hikâye ipuçları)
 - `js/nights.js`: 2-5. geceler. Her gecenin korkusu başka: 2 hayalet (ışık tut), 3 mankenler (gözünü ayırma), 4 Arayan (ses çıkarma), 5 döngü (kendinden kaç)
 - `assets/`: insan modelleri ve dokular; `tools/` içindeki betiklerle üretildi (`people.py` karakter tarifleri)

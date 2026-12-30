@@ -296,6 +296,7 @@
     if (chase?.on) tickChase(dt); anim?.(); for (const f of driving.values()) f(); tickMove(dt); hook?.(dt); tickLoose(dt); W.tickRain(dt, cam.position); tickOmens(dt); if (dipT > 0) dipT -= dt;
     for (const k in ppl) { const P = ppl[k]; if (!P.G.visible) continue; if (folk.includes(k)) P.look = !P.path && Math.hypot(P.G.position.x - pl.x, P.G.position.z - pl.z) < 5 ? cam.position : null; if (folk.includes(k) || k === 'merget' || P.path) P.tick(dt); else { P.t += dt; if (P.still && !P.dirty) continue; P.dirty = false; if (!anim && !chase?.on) P.pose(P.v); }
       const z = W.zone(P.G.position), l = W.sun[z === 'yard' || z === 'hall' ? 'shop' : z] || W.sun.shop; l.shadow.needsUpdate = true; }
+    market.tick();
     if (W.truck.visible || W.guest.visible) W.sun.out.shadow.needsUpdate = true;
     const who = [pl]; for (const k in ppl) if ((folk.includes(k) || k === 'man' || ppl[k].opens) && ppl[k].G.visible && !scaring && tv < 0) who.push(ppl[k].G.position); for (const k in doors) { const d = doors[k]; if (d.force > 0) { d.force -= dt; who.push({ x: d.cx, z: d.cz }); } } W.tickDoors(dt, inCar ? who.slice(1) : who); tickUse(dt); W.lid.rotation.x += (-lidTo - W.lid.rotation.x) * Math.min(1, dt * 7);
     if (S.pending > 0 && !scaring && !lock && !calm && !talking && K.hidden && tv < 0) { armed -= dt; if (armed <= 0 && (sinceScare > 9)) scare(); }
