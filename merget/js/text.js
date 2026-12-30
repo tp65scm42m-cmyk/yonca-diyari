@@ -2,11 +2,10 @@
 const STORE = (() => { try { localStorage.getItem('x'); return localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; } })();
 /* Bütün yazılar: [İngilizce, Türkçe]. İngilizce varsayılan dildir. */
 const T = {
-  sub: ['Night 1: Last Stop Fuel', '1. Gece: Son Durak Benzinlik'],
   warn: ['Loud sounds, jumpscares and flickering lights. Headphones recommended.', 'Yüksek ses, ani korkutma ve titreyen ışık içerir. Kulaklık önerilir.'],
-  start: ['New shift', 'Yeni vardiya'], cont: ['Continue', 'Devam et'], back: ['Back to game', 'Oyuna dön'], title: ['Main menu', 'Ana menü'],
-  keysPC: ['WASD move · Shift run · Mouse look · E use (hold) · F flashlight · T phone · Esc pause', 'WASD yürü · Shift koş · Fare bak · E kullan (basılı tut) · F fener · T telefon · Esc duraklat'],
-  keysTouch: ['Left thumb: move (push far to run). Right thumb: look around. Hold the button to use things.', 'Sol başparmak: yürü (sonuna kadar itersen koşar). Sağ başparmak: etrafa bak. Eşyalar için düğmeyi basılı tut.'],
+  start: ['Start the shift', 'Vardiyayı başlat'], cont: ['Continue', 'Devam et'], back: ['Back to game', 'Oyuna dön'], title: ['Main menu', 'Ana menü'],
+  keysPC: ['WASD move · Shift run · C sneak · Mouse look · E use (hold) · F flashlight · T phone · Esc pause', 'WASD yürü · Shift koş · C sessiz yürü · Fare bak · E kullan (basılı tut) · F fener · T telefon · Esc duraklat'],
+  keysTouch: ['Left thumb: move (a little to sneak, far to run). Right thumb: look around. Hold the button to use things.', 'Sol başparmak: yürü (az itersen sessiz, sonuna kadar itersen koşar). Sağ başparmak: etrafa bak. Eşyalar için düğmeyi basılı tut.'],
   paused: ['Paused', 'Durakladı'], sens: ['Look speed', 'Bakış hızı'], vol: ['Volume', 'Ses'], light: ['Light', 'Fener'], phone: ['Phone', 'Telefon'],
   noMsg: ['No messages yet.', 'Henüz mesaj yok.'], close: ['Close', 'Kapat'], leave: ['Step away', 'Ekrandan çık'],
   retry: ['Try again', 'Tekrar dene'],
@@ -54,8 +53,9 @@ const T = {
   s10: [['A mattress. Cracker wrappers. Dozens of photos. All of me.', 'Bir yatak. Kraker paketleri. Onlarca fotoğraf. Hepsi benim.'], ['He was never trying to get in.', 'O hiçbir zaman içeri girmeye çalışmıyordu.'], ['He lived here.', 'Burada yaşıyordu.']],
   t11: ['RUN.\nGet to your car.', 'KAÇ.\nArabana ulaş.'], unlock: ['Unlock', 'Kilidi aç'], enter: ['Get in', 'Arabaya bin'], t11b: ['START THE CAR', 'ARABAYI ÇALIŞTIR'], ign: ['Turn the key', 'Anahtarı çevir'], dcall: ['Merget? Where are you going, Merget?', 'Merget? Nereye gidiyorsun Merget?'],
   dead: ['He caught you', 'Seni yakaladı'], deadP: ['Run, do not look back, and hold the button until the lock turns.', 'Koş, arkana bakma ve kilit açılana kadar düğmeyi basılı tut.'],
-  endA: ['Ending: Safe', 'Son: Güvende'], endAP: ['The sheriff found Dale sitting on the mattress, waiting. He asked them one question: "Is Merget coming back?"', "Polis Dale'i yatağın üstünde otururken buldu. Tek bir soru sordu: \"Merget geri gelecek mi?\""],
-  endB: ['Ending: Still out there', 'Son: Hâlâ dışarıda'], endBP: ['By morning the room behind the tarp was empty. Three weeks later a Polaroid came to my new address. I was asleep in it.', 'Sabah brandanın arkası bomboştu. Üç hafta sonra yeni adresime bir fotoğraf geldi. Fotoğrafta uyuyordum.'],
+  endA: ['Ending: Safe', 'Son: Güvende'], endAP: ['The sheriff found Dale sitting on the mattress, waiting. He asked them one question: "Is Merget coming back?" In every photo on his wall, the same woman stood behind me. He swore he never saw her.', "Polis Dale'i yatağın üstünde otururken buldu. Tek bir soru sordu: \"Merget geri gelecek mi?\" Duvarındaki her fotoğrafta aynı kadın arkamda duruyordu. Onu hiç görmediğine yemin etti."],
+  endB: ['Ending: Still out there', 'Son: Hâlâ dışarıda'], endBP: ['By morning the room behind the tarp was empty. Two days later a Polaroid came in the mail. I was asleep in it. A woman I had never seen stood by the bed.', 'Sabah brandanın arkası bomboştu. İki gün sonra postadan bir fotoğraf çıktı. Fotoğrafta uyuyordum. Yatağın başında hiç tanımadığım bir kadın duruyordu.'],
+  night: ['Night', 'Gece'], nextNight: ['Next night', 'Sonraki gece'], dead2: ['It got you', 'Seni aldı'], june: ['Unknown number', 'Bilinmeyen numara'], voice: ['???', '???'], you: ['Merget?', 'Merget?'],
   yes: ['You let Dale into the back.', "Dale'in arkaya geçmesine izin verdin."], no: ['You did not let Dale into the back.', "Dale'in arkaya geçmesine izin vermedin."],
   react: [['What was that?!', 'O da neydi?!'], ['He was right there...', 'Tam oradaydı...'], ['Breathe, Merget. Breathe.', 'Nefes al Merget. Nefes al.'], ['Nobody. There is nobody.', 'Kimse yok. Kimse yok.'], ['I want to go home.', 'Eve gitmek istiyorum.']],
 };

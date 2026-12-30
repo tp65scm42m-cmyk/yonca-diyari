@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Merget: Last Stop Fuel</title>
-<meta name="description" content="First-person horror. One night shift at a lonely gas station.">
+<meta name="description" content="First-person horror. Five night shifts at a lonely gas station.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=3">
+<link rel="stylesheet" href="css/game.css?v=4">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -27,15 +27,17 @@
 <div id="cctv" hidden><b></b><div><button id="cPrev">◀</button><button id="cOut"></button><button id="cNext">▶</button></div></div>
 <div id="talk" hidden><b></b><p></p><div></div></div>
 <div id="black"></div>
+<div id="card" hidden><b></b><h2></h2><p></p></div>
 <section id="screen"><p>Loading…</p></section>
 <script>
 addEventListener('error', e => { if (!window.READY) document.getElementById('screen').textContent = 'The game could not start: ' + (e.message || 'a file failed to load') + '. Try reloading.'; }, true);
 </script>
 <script src="../kampus/vendor/three-0.180.0.min.js"></script>
-<script src="js/text.js?v=3"></script>
-<script src="js/audio.js?v=3"></script>
-<script src="js/people.js?v=3"></script>
-<script src="js/world.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/text.js?v=4"></script>
+<script src="js/audio.js?v=4"></script>
+<script src="js/people.js?v=4"></script>
+<script src="js/world.js?v=4"></script>
+<script src="js/nights.js?v=4"></script>
+<script src="js/game.js?v=4"></script>
 </body>
 </html>

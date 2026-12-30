@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """CC0 MakeHuman verisinden (npm: ara3d-data) oyunun insanlarını üretir.
 Kullanım: build_people.py <ara3d-data/assets> <merget/assets> [linen.webp]"""
+import base64
 import sys, json, gzip, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
@@ -66,6 +67,7 @@ def tint(img, col, amt=1.0):
     a = np.asarray(img.convert('RGB')).astype('f4') / 255; g = a.mean(2, keepdims=True); c = np.array(col) / 255
     return Image.fromarray((np.clip(a * (1 - amt) + g * c * amt, 0, 1) * 255).astype('u1'))
 def tex(n, size=1024): return Image.open(f'{A}/textures/{n}').resize((size, size), Image.LANCZOS)
+def maybe(n): return tex(n) if os.path.exists(f'{A}/textures/{n}') else None
 def item(kind, i): return next(x for x in CAT[kind] if x['id'] == i)
 
 def sack(V, J, w_full):
@@ -140,12 +142,13 @@ def build(name, o):
     parts = []; hide = np.zeros(len(V), bool)
     def add(kind, i, img, normal=None, mat=None):
         P, w, F, uv, dele, m = proxy(item(kind, i)['file'], V); hide[dele] = True; parts.append(dict(n=kind, P=P, W=w, F=F, uv=uv, img=img, nrm=normal, **(mat or {}))); return parts[-1]
-    if 'outfit' in o: add('outfits', o['outfit'], o['img'], tex(f"outfit_{o['outfit']}_normal.jpg"), {'r': .9})
+    if 'outfit' in o: add('outfits', o['outfit'], o['img'], maybe(f"outfit_{o['outfit']}_normal.jpg"), {'r': .9, 'two': o.get('two')})
     if 'over' in o: add('outfits', o['over'], o['overimg'], tex(f"outfit_{o['over']}_normal.jpg"), {'r': .85})
     if 'shoes' in o: add('shoes', o['shoes'], tint(tex(f"outfit_{o['shoes']}.jpg", 512), o.get('shoecol', (120, 105, 90)), .85), None, {'r': .6})
     if 'hair' in o:
         h = tex(f"hair_{o['hair']}_dye.png").convert('RGBA'); c = tint(h, o['haircol']); c.putalpha(h.getchannel('A')); add('hair', o['hair'], c, None, {'r': .62, 'a': 1})
         e = tex('eyebrows_' + o['brow'] + '.png', 256).convert('RGBA'); add('eyebrows', o['brow'], e, None, {'r': .8, 'a': 2})
+    if 'teeth' in o: add('teeth', o['teeth'], tint(tex(f"teeth_{o['teeth']}.png", 512), (150, 132, 88)), None, {'r': .35})
     e = tex('eyelashes_eyelashes01.png', 256).convert('RGBA'); add('eyelashes', 'eyelashes01', e, None, {'r': .8, 'a': 2})
     P, w, F, uv, _, _ = proxy(CAT['eyeMesh'], V); parts.append(dict(n='eye', P=P, W=w, F=F, uv=uv, img=tex(f"eyes_{o['eyes']}.png", 512), nrm=None, r=.12))
     bf = faces(B); bf = bf[~hide[bf[:, :, 0]].all(1)]; buv = B['uvs'].reshape(-1, 2)
@@ -155,6 +158,12 @@ def build(name, o):
     sk = tex(o['skin'] + '.jpg'); used = Image.new('L', sk.size, 0); dr = ImageDraw.Draw(used)
     for q in buv[bf[:, :, 1]]: dr.polygon([(x * 1024, (1 - y) * 1024) for x, y in q], fill=255, outline=255)
     used = used.filter(ImageFilter.MaxFilter(9)); sk = Image.composite(sk, Image.new('RGB', sk.size, o.get('fill', (200, 160, 135))), used)
+    if 'holes' in o:                                                   # göz çukurlarını ve ağız kenarını karart
+        d = Image.new('L', sk.size, 0); dd = ImageDraw.Draw(d); fv = bf[:, :, 0]; mid = V[fv].mean(1); hd = np.zeros(len(bf), bool)
+        for s in 'LR': hd |= np.linalg.norm((mid - J[f'eye.{s}____head']) * [1, 1.15, 1], axis=1) < o['holes']
+        tp = next(p for p in parts if p['n'] == 'teeth')['P']; tc = tp.mean(0); hd |= (np.linalg.norm(mid - tc, axis=1) < 1) & (mid[:, 2] < tp[:, 2].max() - .02)
+        for q in buv[bf[hd][:, :, 1]]: dd.polygon([(x * 1024, (1 - y) * 1024) for x, y in q], fill=235, outline=235)
+        sk = Image.composite(Image.new('RGB', sk.size, (14, 8, 8)), sk, d.filter(ImageFilter.GaussianBlur(7)))
     if 'skinfx' in o: sk = o['skinfx'](sk)
     parts.append(dict(n='skin', P=V, W=W, F=bf, uv=buv, img=sk, nrm=None, r=.62))
     foot = min(p['P'][np.unique(p['F'][:, :, 0])][:, 1].min() for p in parts); K = .1 * o.get('size', 1)
@@ -172,9 +181,9 @@ def build(name, o):
         meta.append(g)
     pos, uvs = np.concatenate(pos), np.concatenate(uvs); s = 32767 / 2.2
     buf = [np.round(pos * s).astype('<i2').tobytes(), np.round(np.concatenate(nor) * 127).astype('i1').tobytes(), np.round(np.clip(uvs, 0, 1) * 65535).astype('<u2').tobytes(), np.concatenate(si).astype('u1').tobytes(), np.concatenate(sw).astype('u1').tobytes(), np.concatenate(idx).astype('<u4').tobytes()]
-    order = [0, 2, 1, 3, 4, 5]; open(f'{OUT}/{name}.bin', 'wb').write(buf[5] + buf[0] + buf[2] + buf[1] + buf[3] + buf[4])
+    order = [0, 2, 1, 3, 4, 5]; data = base64.b64encode(buf[5] + buf[0] + buf[2] + buf[1] + buf[3] + buf[4]).decode()
     bones = [{'n': n, 'p': CORE.index(core(par[n]) is not None and CORE[core(par[n])]) if par[n] else -1, 'h': [round(float(x), 4) for x in (J[n + '____head'] - [0, foot, 0]) * K]} for n in CORE]
-    json.dump({'v': len(pos), 'i': int(sum(len(x) for x in idx)), 's': 1 / s, 'groups': meta, 'bones': bones}, open(f'{OUT}/{name}.json', 'w')); print(name, len(pos), 'köşe', sum(len(x) for x in idx) // 3, 'üçgen', 'boy', round(pos[:, 1].max(), 2))
+    json.dump({'v': len(pos), 'i': int(sum(len(x) for x in idx)), 's': 1 / s, 'groups': meta, 'bones': bones, 'data': data}, open(f'{OUT}/{name}.json', 'w'), separators=(',', ':')); print(name, len(pos), 'köşe', sum(len(x) for x in idx) // 3, 'üçgen', 'boy', round(pos[:, 1].max(), 2))
 
 def clothes(outfit, shirt, jeans=(255, 255, 255), split=.42, amt=1):
     """Gömleği boyar, kotu olduğu gibi (karartarak) bırakır."""

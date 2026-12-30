@@ -1,6 +1,6 @@
 /* Bütün sesler kodla üretilir; ses dosyası yok. */
 const SND = (() => {
-  let ac, out, amb, noise, hum, heart = 0, vol = +(STORE.getItem('merget.vol') ?? 0.8);
+  let ac, rainG, out, amb, noise, hum, heart = 0, vol = +(STORE.getItem('merget.vol') ?? 0.8);
   function init() {
     if (ac) { ac.resume(); return; }
     ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -22,6 +22,20 @@ const SND = (() => {
     init, tone, hiss,
     get vol() { return vol; }, set vol(v) { vol = v; STORE.setItem('merget.vol', v); if (out) out.gain.value = v; },
     suspend(b) { if (ac) b ? ac.suspend() : ac.resume(); },
+    /* paranormal sesler */
+    whisper(v = 0.3) { for (let i = 0; i < 9; i++) { hiss(v * (0.4 + Math.random() * 0.6), 0.09 + Math.random() * 0.14, 1400 + Math.random() * 3200, 'bandpass', i * 0.13 + Math.random() * 0.05); } },
+    scream(v = 0.3) { for (const h of [820, 847, 1240, 1660, 2510]) { tone(h * 0.7, v, 0.35, 'sawtooth', h * 1.25); tone(h * 1.25, v, 1.3, 'sawtooth', h * 0.55, 0.3); } hiss(0.8, 1.4, 3200, 'bandpass'); tone(48, 0.9, 1.1, 'sine', 26); },
+    crack(n = 5, v = 0.5) { for (let i = 0; i < n; i++) { const a = i * 0.07 + Math.random() * 0.05; hiss(v, 0.03, 1900 + Math.random() * 1800, 'bandpass', a); tone(190 + Math.random() * 90, v * 0.5, 0.03, 'square', 80, a); } },
+    croak(v = 0.35, d = 1.6) { for (let i = 0; i < d * 19; i++) tone(74 + Math.random() * 16, v, 0.035, 'sawtooth', 48, i / 19 + Math.random() * 0.015); hiss(v * 0.4, d, 500, 'bandpass'); },
+    howl() { for (const h of [92, 97, 184, 277]) tone(h * 1.6, 0.26, 1.7, 'sawtooth', h * 0.7); for (let i = 0; i < 26; i++) tone(120, 0.3, 0.03, 'square', 60, i * 0.05); hiss(0.9, 1.3, 1200); tone(50, 0.9, 1, 'sine', 24); },
+    slam() { this.thud(1); hiss(0.9, 0.5, 6000); for (const h of [1480, 1571, 2093, 2217]) tone(h, 0.13, 1.1, 'square', h * 0.96); },
+    swell() { for (const h of [110, 116.5, 233, 247]) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = 'sawtooth'; o.frequency.value = h; g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(0.2, n + 0.9); g.gain.linearRampToValueAtTime(0.0001, n + 1); o.connect(g).connect(out); o.start(n); o.stop(n + 1.05); } this.sting(); },
+    ring() { for (const a of [0, 0.42]) for (let i = 0; i < 9; i++) tone(i % 2 ? 1180 : 980, 0.09, 0.035, 'square', i % 2 ? 1180 : 980, a + i * 0.036); },
+    knock(n = 3) { for (let i = 0; i < n; i++) { tone(120, 0.6, 0.1, 'sine', 60, i * 0.34); hiss(0.3, 0.06, 700, 'lowpass', i * 0.34); } },
+    musicbox(i) { const m = [76, 83, 81, 79, 76, 74, 71, 74, 76, 79, 83, 86, 84, 83, 79, 76], h = 440 * 2 ** ((m[i % 16] - 69 - (i % 7 === 5 ? 1 : 0)) / 12); tone(h, 0.09, 1.1, 'sine', h * 0.985); tone(h * 3.01, 0.025, 0.4); },
+    static(v = 0.12, d = 0.4) { hiss(v, d, 2600, 'highpass'); hiss(v, d * 0.5, 900, 'bandpass', d * 0.4); },
+    roll() { for (let i = 0; i < 12; i++) hiss(0.09, 0.05, 900 + i * 40, 'bandpass', i * 0.09); }, drip() { tone(900, 0.12, 0.08, 'sine', 1700); },
+    rain(v) { if (!ac) return; if (!rainG) { rainG = ac.createGain(); rainG.gain.value = 0; const s = src(true), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 900; s.connect(f).connect(rainG).connect(out); s.start(); } rainG.gain.setTargetAtTime(v, ac.currentTime, 0.5); },
     ambient(v, s = 0.4) { if (ac) amb.gain.setTargetAtTime(v, ac.currentTime, s); },
     hum(v) { if (ac) hum.gain.setTargetAtTime(v, ac.currentTime, 0.2); },
     step(out) { hiss(0.12, 0.09, out ? 900 : 420); },

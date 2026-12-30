@@ -40,7 +40,8 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 - `js/audio.js`: kodla üretilen sesler
 - `js/world.js`: benzinlik, orman, ışıklar ve araçlar
 - `js/people.js`: gerçekçi insan modellerini yükler, yürütür ve konuşturur
-- `js/game.js`: kontroller, görevler (`steps`), korkutmalar (`SC`), kovalamaca ve görüntü
+- `js/game.js`: kontroller, 1. gecenin görevleri, bütün korkutmalar (`SC`), avlanma (`hunt`) ve görüntü
+- `js/nights.js`: 2-5. geceler. Her gecenin korkusu başka: 2 hayalet (ışık tut), 3 mankenler (gözünü ayırma), 4 Arayan (ses çıkarma), 5 döngü (kendinden kaç)
 - `assets/`: insan modelleri ve dokular; `tools/` içindeki betiklerle üretildi (`people.py` karakter tarifleri)
 
 Three.js `kampus/vendor/` klasöründen gelir. Bir dosyayı değiştirince `merget/index.html` içindeki `?v=` sayısını artır.
