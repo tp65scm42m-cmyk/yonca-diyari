@@ -88,7 +88,7 @@
     if (tv >= 0) { if (e.code === 'KeyA' || e.code === 'ArrowLeft') $('cPrev').click(); if (e.code === 'KeyD' || e.code === 'ArrowRight') $('cNext').click(); if (e.code === 'KeyE') $('cOut').click(); return; }
     key[e.code] = true; if (/Arrow|Space|Tab/.test(e.code)) e.preventDefault(); if (e.code === 'KeyE') holding = true; if (e.code === 'KeyF') $('bLight').click(); if (e.code === 'KeyT') phone(); if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   addEventListener('keyup', e => { key[e.code] = false; if (e.code === 'KeyE') holding = false; });
-  document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) return; holding = false; if (expectUnlock) { expectUnlock = false; return; } if (playing && !paused) pause(); });
+  document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { if (choose) { expectUnlock = true; document.exitPointerLock(); } return; } holding = false; if (expectUnlock || talking) { expectUnlock = false; return; } if (playing && !paused) pause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused) pause(); });
   $('bLight').onclick = () => { torchOn = !torchOn; SND.click(); }; $('bPhone').onclick = phone; $('bPause').onclick = () => pause();
 
