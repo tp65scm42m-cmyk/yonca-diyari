@@ -11,7 +11,7 @@ function makeNights(X) {
   /* yerinden oynayabilen birine etkileşim: hedef onu izler */
   const near = (P, o) => { const p = V(P.G.position.x, 1.3, P.G.position.z); return { P, p, hold: 0.6, ...o, ok: () => (p.set(P.G.position.x, 1.3, P.G.position.z), P.G.visible) }; };
   async function punchIn(intro) { await think(intro); setTask(GO); await U('punch', T.punch, 0.6); SND.click(); SND.tone(700, 0.2, 0.2, 'square'); await wait(0.8); }
-  async function phoneRings() { let on = true; (async () => { while (on) { SND.ring(); await wait(2.4); } })(); await U('wphone', T.call, 0.3); on = false; await until(() => !X.scaring); }
+  async function phoneRings() { let on = true; (async () => { while (on) { SND.ring(X.phoneFar()); await wait(3.3); } })(); await U('wphone', T.call, 0.3); on = false; SND.hangup(); SND.click(); await until(() => !X.scaring); }
 
   /* ============ 2. GECE: Öteki Vardiya ============ */
   const footPath = [[0, 2.6, 0], [0.1, 0.2, 0], [0, -3.1, 0], [0, -5.3, -0.7], [-1.9, -5.7, -1.2]];
