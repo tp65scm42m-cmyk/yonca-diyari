@@ -59,6 +59,8 @@
   let side = [], sideT = null; const setSide = p => { sideT = p; $('side').textContent = p ? t(p) : ''; };
   const useSide = list => new Promise(r => { side = list; for (const a of list) a.res = () => { side = []; cur = null; prog = 0; holding = false; r(a); }; });
   const U = (at, label, hold = 0.35, o = {}) => use({ at, label, hold, ...o });
+  /* arabaya her yanından binilir: hedef, arabanın bakılan yerine kayar */
+  const useCar = () => { const p = V(10.6, 1.1, 3); return use({ at: 'car', p, label: T.enter, hold: 0.35, reach: 2.9, ok: () => { const c = cam.position, x = v => cl(v, 9.7, 11.5), z = v => cl(v, 0.9, 5.1), d = Math.hypot(x(c.x) - c.x, z(c.z) - c.z) + 0.5; p.set(x(c.x + dir.x * d), cl(c.y + dir.y * d, 0.5, 1.5), z(c.z + dir.z * d)); return true; } }); };
   async function useAll(ats, label, hold, fn, ok) { const left = ats.slice(); while (left.length) { const a = await use(left.map(at => ({ at, label, hold, ok }))); left.splice(left.indexOf(a.at), 1); fn(a.at, ats.length - left.length); } }
   const tmp = V(), dir = V(), area = p => W.zone(p).replace('yard', 'out'), reachable = a => /^door_/.test(a.at || '') || inCar || area(a.p) === area(pl); // duvarın arkasından alınmasın
   function tickUse(dt) {
@@ -220,7 +222,7 @@
     chase = { on: false, trail: [], v: (S.dale ? 3.4 : 3.1) - Math.min(0.8, falls * 0.25), // her yakalanışta biraz yavaşlar
       hit: () => dead = true };
     until(() => dead || W.zone(pl) === 'shop' || pl.z > 3 || inCar || time - t0 > 22).then(() => { if (dead || !chase) return; const z = W.zone(pl); man.at(0, -8.5); man.reach = 0.9; chase.on = true; chase.trail = z === 'store' ? [[0, -6], [1.6, -6]].concat(pl.z < -7.3 ? [[3, -6.2], [5.1, -6.9], [5, -7.9]] : []) : z === 'wc' ? [[0, -6], [-1.6, -6]] : [[0, -6], [0, -3.6]]; SND.sting(); fear = 0.6; });
-    (async () => { await U('door_front', T.unlock, 1.2); if (dead) return; doors.front.locked = false; SND.click(); await U('car', T.enter, 0.35, { reach: 2.8 }); if (dead) return;
+    (async () => { await U('door_front', T.unlock, 1.2); if (dead) return; doors.front.locked = false; SND.click(); await useCar(); if (dead) return;
       SND.thud(0.4); inCar = true; dash.visible = true; pl.x = 10.98; pl.z = 2.75; pl.yaw = Math.PI; pl.pit = 0; setTask(T.t11b); chase.car = 0; const wh = V(10.98, 1.1, 3.6); let c = 0; await use({ p: wh, label: T.ign, hold: 3.2, keep: true, ok: () => (wh.copy(cam.position).add(dir), true), tick: dt => { if ((c -= dt) < 0) { c = 0.75; SND.crank(); } } }); if (dead) return; won = true; })();
     await until(() => dead || won); chase = null; active = []; const B = $('black');
     if (won) { W.mycar.children.forEach(() => 0); SND.engine(5); W.beam.intensity = 70; carGo = 1; lock++; think(T.dcall); await wait(2); B.style.opacity = 1; await wait(1.2); carGo = 0; lock--; return true; }
@@ -263,7 +265,7 @@
     async hush() { SND.ambient(0, 0.25); await wait(rnd(1.5, 5)); if (!scaring) SND.ambient(1, 1.5); }, dark() { if (!inside() || !W.power) return; SND.power(false); darkT = rnd(0.5, 2.8); }, bang() { if (Math.random() < 0.5) return this.steps(); SND.slam(); shake = 0.03; },
   }; let dipT = 0, darkT = 0;
   function tickOmens(dt) { if (calm || lock || talking || scaring || !NT.omens || !S.step || sinceScare < 4) return; if ((omenT -= dt) < 0) { omenT = rnd(9, 26); OM[Math.random() < 0.34 ? pick(['hush', 'dark', 'dark', 'bang']) : pick(NT.omens)](); } }
-  const X = { t, say, useSide, setSide, W, T, SND, V, pl, ppl, spots, doors, wait, until, think, talk, msg, U, use, useAll, setTask, flush, drive, npcSpot, inside, inShop, rnd, pick, cl, hunt, blink, toss, navTo, navMove, sight, mannequinSeen, cameras, POSES, open, clear, dirFree, headOf, cam,
+  const X = { t, say, useSide, setSide, W, T, SND, V, pl, ppl, spots, doors, wait, until, think, talk, msg, U, use, useCar, useAll, setTask, flush, drive, npcSpot, inside, inShop, rnd, pick, cl, hunt, blink, toss, navTo, navMove, sight, mannequinSeen, cameras, POSES, open, clear, dirFree, headOf, cam,
     get S() { return S; }, get spd() { return spd; }, get step() { return step; }, get time() { return time; }, get scaring() { return scaring; }, get stalk() { return stalk; }, get talking() { return talking; }, get market() { return market; }, get torchOn() { return torchOn; }, set torchOn(v) { torchOn = v; }, get calm() { return calm; }, set calm(v) { calm = v; }, set hook(f) { hook = f; }, set shake(v) { shake = v; }, set fear(v) { fear = Math.max(fear, v); }, set aim(v) { aim = v; }, set threat(v) { threat = v; }, set freeze(v) { freeze = v; }, get chore() { return { box, bag, cup }; }, set ghost(f) { ghost = f; }, set truckSolid(on) { Object.assign(W.truckCol, { x1: -0.9, x2: 4.9, z1: 19, z2: 21, on }); } };
   let freeze = 0, ghost = null, NT = N1; const market = makeMarket(X); const NIGHTS = [N1, ...makeNights(X)];
   function clean() { // dünyayı gecenin başına al
