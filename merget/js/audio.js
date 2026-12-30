@@ -1,4 +1,4 @@
-/* Bütün sesler kodla üretilir; ses dosyası yok. */
+/* Çığlık, vuruş ve fısıltı gerçek kayıt (assets/ses, Pixabay); gerisi kodla üretilir. Dosya inmediyse kodla üretilen yedeği çalar. */
 const SND = (() => {
   /* ölçülen seviyelere göre kısık kalan seslerin çarpanı */
   const BOOST = { beep: 8, step: 13, door: 4.5, click: 4.5, rustle: 6, pour: 2, roll: 5, drip: 4, msg: 2, ding: 1.6, ring: 1.7, whisper: 1.7, crank: 1.3 }; let mul = 1, live = false;
@@ -6,7 +6,7 @@ const SND = (() => {
   function init() {
     if (ac) { ac.resume(); return; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* eski iOS */ } // iPhone sessiz tuşundayken de çalsın
-    live = true; addEventListener('pointerup', () => { if (live && ac.state !== 'running') ac.resume(); }); // arama gelip gidince ses geri dönsün
+    setTimeout(loadClips); live = true; addEventListener('pointerup', () => { if (live && ac.state !== 'running') ac.resume(); }); // arama gelip gidince ses geri dönsün
     ac = new (window.AudioContext || window.webkitAudioContext)();
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 12; lim.connect(ac.destination);
     out = ac.createGain(); out.gain.value = vol; out.connect(lim);
@@ -22,20 +22,28 @@ const SND = (() => {
   function env(v, a, d, at = 0) { v *= mul; const g = ac.createGain(), n = ac.currentTime + at; g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(0.0001, n + a + d); g.connect(out); return g; }
   function hiss(v, d, hz, type = 'lowpass', at = 0) { if (!ac) return; const s = src(), f = ac.createBiquadFilter(); f.type = type; f.frequency.value = hz; s.connect(f).connect(env(v, 0.005, d, at)); s.start(ac.currentTime + at, Math.random() * 2, d + 0.1); }
   function tone(hz, v, d, type = 'sine', to = hz, at = 0) { if (!ac) return; const o = ac.createOscillator(), n = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(hz, n); o.frequency.exponentialRampToValueAtTime(to, n + d); o.connect(env(v, 0.008, d, at)); o.start(n); o.stop(n + d + 0.1); }
+  /* kayıtlar */
+  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti']; let lastS = '', atS = -9, atW = -9, pitch = 1;
+  function loadClips() { for (const f of FILES) fetch(`assets/ses/${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((r, j) => ac.decodeAudioData(b, r, j))).then(b => CL[f] = b).catch(() => { /* yedek ses çalar */ }); }
+  function clip(n, v, rate = 1, cut = 0) { const b = CL[n]; if (!ac || !b) return false; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = rate; g.gain.value = v; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; q.connect(f).connect(g); } else q.connect(g); g.connect(out); q.start(); return true; }
+  const rr = (a, b) => a + Math.random() * (b - a);
+  function yell(v) { const L = FILES.filter(f => f[0] === 'c' && f !== lastS && CL[f]); if (!L.length) return false; if (ac.currentTime - atS < 0.35) return true; const f = L[Math.random() * L.length | 0]; lastS = f; atS = ac.currentTime; return clip(f, v, pitch * rr(0.93, 1.08)); }
   const api = {
+    set pitch(v) { pitch = v; }, get clips() { return Object.keys(CL).length; },
+    far() { clip('uzak', 0.22, rr(0.8, 1), 1500) || this.croak(0.08, 1); },
     init, tone, hiss,
     get vol() { return vol; }, set vol(v) { vol = v; STORE.setItem('merget.vol', v); if (out) out.gain.value = v; },
     suspend(b) { live = !b; if (ac) b ? ac.suspend() : ac.resume(); },
     /* paranormal sesler */
-    whisper(v = 0.3) { for (let i = 0; i < 9; i++) { hiss(v * (0.4 + Math.random() * 0.6), 0.09 + Math.random() * 0.14, 1400 + Math.random() * 3200, 'bandpass', i * 0.13 + Math.random() * 0.05); } },
-    scream(v = 0.3) { for (const h of [820, 847, 1240, 1660, 2510]) { tone(h * 0.7, v, 0.35, 'sawtooth', h * 1.25); tone(h * 1.25, v, 1.3, 'sawtooth', h * 0.55, 0.3); } hiss(0.8, 1.4, 3200, 'bandpass'); tone(48, 0.9, 1.1, 'sine', 26); },
+    whisper(v = 0.3) { if (CL.fisilti) { if (ac.currentTime - atW > 0.8) { atW = ac.currentTime; clip('fisilti', Math.min(0.7, v * 1.8), rr(0.82, 1.06)); } return; } for (let i = 0; i < 9; i++) { hiss(v * (0.4 + Math.random() * 0.6), 0.09 + Math.random() * 0.14, 1400 + Math.random() * 3200, 'bandpass', i * 0.13 + Math.random() * 0.05); } },
+    scream(v = 0.3) { if (yell(Math.min(1, v * 3))) return; for (const h of [820, 847, 1240, 1660, 2510]) { tone(h * 0.7, v, 0.35, 'sawtooth', h * 1.25); tone(h * 1.25, v, 1.3, 'sawtooth', h * 0.55, 0.3); } hiss(0.8, 1.4, 3200, 'bandpass'); tone(48, 0.9, 1.1, 'sine', 26); },
     /* insan sesine yakın, pürüzlü çığlık: titreşen testere dişi, gırtlak süzgeçleri ve bozma */
     shriek(v = 0.5, d = 1.25) { if (!ac) return; const n = ac.currentTime, g = env(v, 0.004, d), ws = ac.createWaveShaper(), c = new Float32Array(257), k = 0.8 + Math.random() * 0.5; for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 5); ws.curve = c; ws.connect(g); const mix = ac.createGain(); mix.gain.value = 1.4; mix.connect(ws);
       const fm = ac.createOscillator(), fg = ac.createGain(); fm.type = 'square'; fm.frequency.setValueAtTime(58, n); fm.frequency.linearRampToValueAtTime(96, n + d); fg.gain.value = 130; fm.connect(fg); fm.start(n); fm.stop(n + d + 0.1); const F = [[1150, 7, 1], [2700, 9, 0.8], [3700, 10, 0.5]].map(([f, q, a]) => { const b = ac.createBiquadFilter(), z = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f * (0.9 + Math.random() * 0.2); b.Q.value = q * 0.45; z.gain.value = a; b.connect(z).connect(mix); return b; });
       for (const h of [1, 1.035, 1.49]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(420 * h * k, n); o.frequency.exponentialRampToValueAtTime(1080 * h * k, n + 0.09); o.frequency.linearRampToValueAtTime(900 * h * k, n + d * 0.6); o.frequency.exponentialRampToValueAtTime(330 * h * k, n + d); fg.connect(o.frequency); F.forEach(b => o.connect(b)); o.start(n); o.stop(n + d + 0.1); }
       const s = src(), ng = ac.createGain(); ng.gain.value = 0.5; s.connect(ng); F.forEach(b => ng.connect(b)); s.start(n, Math.random(), d + 0.1); },
     boom() { tone(150, 1, 0.5, 'sine', 30); tone(320, 0.55, 0.14, 'triangle', 90); hiss(1.3, 0.12, 5200); hiss(0.7, 0.5, 900); },
-    hit() { this.boom(); this.shriek(1.1 + Math.random() * 0.4, 1 + Math.random() * 0.5); }, ringing() { tone(3900, 0.022, 3.2, 'sine', 3860); },
+    hit() { const k = clip(Math.random() < 0.6 ? 'vurus1' : 'vurus2', 0.8, rr(0.9, 1.08)); if (yell(0.92)) { k || this.boom(); tone(150, 0.6, 0.5, 'sine', 30); return; } this.boom(); this.shriek(1.1 + Math.random() * 0.4, 1 + Math.random() * 0.5); }, ringing() { tone(3900, 0.022, 3.2, 'sine', 3860); },
     crack(n = 5, v = 0.5) { for (let i = 0; i < n; i++) { const a = i * 0.07 + Math.random() * 0.05; hiss(v, 0.03, 1900 + Math.random() * 1800, 'bandpass', a); tone(190 + Math.random() * 90, v * 0.5, 0.03, 'square', 80, a); } },
     croak(v = 0.35, d = 1.6) { for (let i = 0; i < d * 19; i++) tone(74 + Math.random() * 16, v, 0.035, 'sawtooth', 48, i / 19 + Math.random() * 0.015); hiss(v * 0.4, d, 500, 'bandpass'); },
     howl() { for (const h of [92, 97, 184, 277]) tone(h * 1.6, 0.26, 1.7, 'sawtooth', h * 0.7); for (let i = 0; i < 26; i++) tone(120, 0.3, 0.03, 'square', 60, i * 0.05); hiss(0.9, 1.3, 1200); tone(50, 0.9, 1, 'sine', 24); },
