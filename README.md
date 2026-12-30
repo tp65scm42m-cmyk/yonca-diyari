@@ -38,7 +38,11 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 
 - `js/text.js`: bütün yazılar, `[İngilizce, Türkçe]` çiftleri
 - `js/audio.js`: kodla üretilen sesler
-- `js/world.js`: benzinlik, orman, ışıklar, insanlar ve araçlar
+- `js/world.js`: benzinlik, orman, ışıklar ve araçlar
+- `js/people.js`: gerçekçi insan modellerini yükler, yürütür ve konuşturur
 - `js/game.js`: kontroller, görevler (`steps`), korkutmalar (`SC`), kovalamaca ve görüntü
+- `assets/`: insan modelleri ve dokular; `tools/` içindeki betiklerle üretildi (`people.py` karakter tarifleri)
 
 Three.js `kampus/vendor/` klasöründen gelir. Bir dosyayı değiştirince `merget/index.html` içindeki `?v=` sayısını artır.
+
+Kaynaklar (hepsi CC0): insan modelleri, giysi ve saçlar MakeHuman topluluğundan (`ara3d-data` 1.4.0 paketi). Dokular Poly Haven'dan: [whitewashed_brick](https://polyhaven.com/a/whitewashed_brick) ve [interior_tiles](https://polyhaven.com/a/interior_tiles) (Charlotte Baglioni), [white_plaster_02](https://polyhaven.com/a/white_plaster_02) (Rob Tuytel), [concrete_slab_wall](https://polyhaven.com/a/concrete_slab_wall) (Dimitrios Savva), [white_oak_veneer](https://polyhaven.com/a/white_oak_veneer) (Jenelle van Heerden), [dark_wooden_planks](https://polyhaven.com/a/dark_wooden_planks) (Amal Kumar), [rough_linen](https://polyhaven.com/a/rough_linen) (colormass, Rico Cilliers).
