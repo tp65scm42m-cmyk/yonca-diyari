@@ -14,22 +14,23 @@ const SND = (() => {
     amb = ac.createGain(); amb.connect(out);
     const wind = src(true), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 260; f.Q.value = 0.7;
     const g = ac.createGain(); g.gain.value = 0.16; const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 0.09; lg.gain.value = 140; l.connect(lg).connect(f.frequency); l.start();
-    wind.connect(f).connect(g).connect(amb); wind.start();
-    hum = ac.createGain(); hum.gain.value = 0; hum.connect(amb);
-    for (const [hz, v] of [[100, 0.03], [200, 0.012], [51, 0.04]]) { const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz; og.gain.value = v; o.connect(og).connect(hum); o.start(); }
+    windG = g; wind.connect(f).connect(g).connect(amb); wind.start();
+    hum = ac.createGain(); hum.gain.value = 0; hum.connect(amb); humS = ac.createGain(); humS.connect(hum);
+    for (const [hz, v] of [[100, 0.03], [200, 0.012], [51, 0.04]]) { const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz; og.gain.value = v; o.connect(og).connect(humS); o.start(); }
   }
   const src = loop => { const s = ac.createBufferSource(); s.buffer = noise; s.loop = !!loop; return s; };
   function env(v, a, d, at = 0) { v *= mul; const g = ac.createGain(), n = ac.currentTime + at; g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(0.0001, n + a + d); g.connect(out); return g; }
   function hiss(v, d, hz, type = 'lowpass', at = 0) { if (!ac) return; const s = src(), f = ac.createBiquadFilter(); f.type = type; f.frequency.value = hz; s.connect(f).connect(env(v, 0.005, d, at)); s.start(ac.currentTime + at, Math.random() * 2, d + 0.1); }
   function tone(hz, v, d, type = 'sine', to = hz, at = 0) { if (!ac) return; const o = ac.createOscillator(), n = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(hz, n); o.frequency.exponentialRampToValueAtTime(to, n + d); o.connect(env(v, 0.008, d, at)); o.start(n); o.stop(n + d + 0.1); }
   /* kayıtlar */
-  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti', 'nefes1', 'nefes2', 'nefes3', 'nefes4', 'adim', 'gicirti', 'kapi', 'yagmur']; let rainF = null, rainR = null; let lastF = 0; let br = null, lastN = 0; let lastS = '', atS = -9, atW = -9, pitch = 1;
-  function loadClips() { for (const f of FILES) fetch(`assets/ses/${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((r, j) => ac.decodeAudioData(b, r, j))).then(b => CL[f] = b).catch(() => { /* yedek ses çalar */ }); }
+  const CL = {}, FILES = ['ciglik1', 'ciglik2', 'ciglik3', 'ciglik4', 'ciglik5', 'ciglik6', 'uzak', 'vurus1', 'vurus2', 'fisilti', 'nefes1', 'nefes2', 'nefes3', 'nefes4', 'adim', 'gicirti', 'kapi', 'yagmur', 'gece', 'lamba']; let windG, humS, bed = null, deep = 1; let rainF = null, rainR = null; let lastF = 0; let br = null, lastN = 0; let lastS = '', atS = -9, atW = -9, pitch = 1;
+  function loadClips() { for (const f of FILES) fetch(`assets/ses/${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((r, j) => ac.decodeAudioData(b, r, j))).then(b => { CL[f] = b; if (f === 'gece') { bed = loop(b, 0.62, 22.3, amb); bed.playbackRate.value = deep; windG.gain.setTargetAtTime(0.07, ac.currentTime, 1); } if (f === 'lamba') { loop(b, 0.4, 9.302517, hum); humS.gain.setTargetAtTime(0, ac.currentTime, 0.2); } }).catch(() => { /* yedek ses çalar */ }); }
+  function loop(b, v, end, to) { const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.loop = true; q.loopStart = 0.3; q.loopEnd = end; g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, 0.8); q.connect(g).connect(to); q.start(0, 0.3); return q; }
   function clip(n, v, rate = 1, cut = 0) { const b = CL[n]; if (!ac || !b) return false; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = rate; g.gain.value = v; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; q.connect(f).connect(g); } else q.connect(g); g.connect(out); q.start(); return true; }
   const rr = (a, b) => a + Math.random() * (b - a);
   function yell(v) { const L = FILES.filter(f => f[0] === 'c' && f !== lastS && CL[f]); if (!L.length) return false; if (ac.currentTime - atS < 0.35) return true; const f = L[Math.random() * L.length | 0]; lastS = f; atS = ac.currentTime; return clip(f, v, pitch * rr(0.93, 1.08)); }
   const api = {
-    set pitch(v) { pitch = v; }, get clips() { return Object.keys(CL).length; },
+    set pitch(v) { pitch = v; }, set night(n) { deep = 1.04 - n * 0.045; if (bed) bed.playbackRate.value = deep; }, /* her gece uğultu biraz daha kalın */ get clips() { return Object.keys(CL).length; },
     /* tek adım: kayıttaki 10 adımdan biri; pan -1 sol, 1 sağ */
     foot(v = 0.4, rate = 1, pan = 0, cut = 0) { const b = CL.adim; if (!ac) return; if (!b) return hiss(v * 0.5, 0.08, 340); let i; do i = Math.random() * 10 | 0; while (i === lastF); lastF = i; const q = ac.createBufferSource(), g = ac.createGain(); let n = q; q.buffer = b; q.playbackRate.value = rate * rr(0.94, 1.07); g.gain.value = v * 2.3 * rr(0.8, 1.1); if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; n = n.connect(f); } n = n.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(out); q.start(0, i * 0.45, 0.44); },
     /* arkandaki nefes: kulağın birine yakın; vuruş gelince bıçak gibi kesilir */
