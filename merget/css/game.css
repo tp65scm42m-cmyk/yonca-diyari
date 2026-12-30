@@ -43,3 +43,7 @@ body.rot{inset:auto;top:0;left:100%;width:calc(var(--vw)*100);height:calc(var(--
 #card b{font-weight:400;color:#c8402f;font-size:26px}#card h2{font-size:clamp(38px,calc(var(--vw)*9),72px);font-weight:400;line-height:1}#card p{color:#b9b6a8}
 .short #till{font-size:16px;padding:2px 8px;min-width:180px}.short #till div{gap:14px}.short #tasks{max-width:calc(var(--vw)*31);font-size:20px;line-height:1.1}.short #screen{gap:7px}.short #screen h1{font-size:44px}.short #screen p{font-size:18px;line-height:1.1}.short #screen h2{font-size:26px}.short #screen button{min-height:42px;padding:4px 12px}
 #card.pro p{font-size:26px;line-height:1.35;max-width:34ch;color:#e9e6d8}
+#screen .logo{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.03em;line-height:.8;color:#ffe3da;text-shadow:0 0 6px #ff5a3a,0 0 18px #ff2a12,0 0 48px #e01505;animation:neon 7s infinite}
+#screen .logo small{display:block;font-size:.4em;letter-spacing:.42em;margin:.28em -.42em 0 0;color:#e8e4d6;text-shadow:0 0 14px #a01505}
+@keyframes neon{0%,41%,44%,46%,100%{opacity:1}42%,45%{opacity:.45}}@media(prefers-reduced-motion:reduce){#screen .logo{animation:none}}
+#screen .credit{color:#e9e6d8;letter-spacing:.04em}.short #screen .logo{font-size:52px}.short #screen{gap:5px}.short #screen p{font-size:16px;line-height:1.1}.short #screen .credit{font-size:18px}

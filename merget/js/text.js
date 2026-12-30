@@ -11,7 +11,7 @@ const T = {
   retry: ['Try again', 'Tekrar dene'],
   cams: [['SHOP', 'DÜKKÂN'], ['PUMPS', 'POMPALAR'], ['BACK YARD', 'ARKA BAHÇE'], ['STORAGE', 'DEPO']],
   nora: ['Nora', 'Nora'], dop: ['Marget?', 'Marget?'], earl: ['Earl', 'Earl'], milo: ['Milo', 'Milo'],
-  newGame: ['New game', 'Yeni oyun'], settings: ['Settings', 'Ayarlar'], ok: ['Back', 'Geri'], langL: ['Language', 'Dil'], full: ['Full screen', 'Tam ekran'], on: ['On', 'Açık'], off: ['Off', 'Kapalı'],
+  newGame: ['Play', 'Oyna'], again: ['Start over', 'Baştan başla'], credit: ['Developer and producer: Diren Çağan Sever', 'Geliştirici ve yapımcı: Diren Çağan Sever'], settings: ['Settings', 'Ayarlar'], ok: ['Back', 'Geri'], langL: ['Language', 'Dil'], full: ['Full screen', 'Tam ekran'], on: ['On', 'Açık'], off: ['Off', 'Kapalı'],
   sure: ['Start over?', 'Baştan başlansın mı?'], sureP: ['Your current game will be deleted.', 'Şu anki oyunun silinecek.'], chapter: ['Story 1: Last Stop Fuel', '1. Hikâye: Son Durak Benzinlik'], skip: ['Tap to continue', 'Devam etmek için dokun'],
   me: ['Marget', 'Marget'], ruth: ['Ruth (manager)', 'Ruth (müdür)'], hank: ['Hank', 'Hank'], dale: ['Dale', 'Dale'], radio: ['Dispatcher', 'Polis hattı'],
 
