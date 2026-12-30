@@ -47,7 +47,7 @@
     talking = true; sub++; lock++; stopMove(); if (npc) { aim = npc.head.getWorldPosition(V()); aim.y += 0.08; npc.face(pl); }
     for (const [who, en, tr] of lines) { if (npc) npc.talk = who !== 'me'; K.className = ''; K.hidden = false; K.children[0].textContent = t(T[who]); K.children[1].textContent = t([en, tr]); K.children[2].innerHTML = ''; await new Promise(r => { const t0 = performance.now(); adv = () => { if (performance.now() - t0 > 250) { adv = null; SND.click(); r(); } }; }); }
     if (npc) npc.talk = 0; let res = 0;
-    if (opts) { K.hidden = false; if (document.pointerLockElement) { expectUnlock = true; document.exitPointerLock(); } res = await new Promise(r => opts.forEach((o, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${t(o)}`; b.onclick = e => { e.stopPropagation(); choose = null; grab(); r(i); }; choose = n => K.children[2].children[n]?.click(); K.children[2].append(b); })); }
+    if (opts) { if (K.className || K.hidden) { K.className = ''; K.children[0].textContent = K.children[1].textContent = ''; } K.children[2].replaceChildren(); K.hidden = false; if (document.pointerLockElement) { expectUnlock = true; document.exitPointerLock(); } res = await new Promise(r => opts.forEach((o, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${t(o)}`; b.onclick = e => { e.stopPropagation(); choose = null; grab(); r(i); }; choose = n => K.children[2].children[n]?.click(); K.children[2].append(b); })); }
     K.hidden = true; talking = false; lock--; aim = null; return res;
   }
   let choose = null, expectUnlock = false; K.onclick = () => adv?.();
