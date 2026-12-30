@@ -32,7 +32,7 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 - Kaynağı açmak: `SIFRE='…' node kampus2/paket.mjs ac` (dosyalar `kampus2/kaynak/` içine çıkar, git'e girmez)
 - Değişiklikten sonra kilitlemek: `SIFRE='…' node kampus2/paket.mjs kilitle` (`?v=` sürümü kendiliğinden değişir)
 
-# Marget's Storys
+# Marget's Stories
 
 `merget/` klasöründeki birinci şahıs 3D korku oyunu. Dil: İngilizce (varsayılan) ve Türkçe. `main` dalına alınınca adresi: https://tp65scm42m-cmyk.github.io/yonca-diyari/merget/
 
