@@ -219,7 +219,7 @@
   let chase = null, falls = 0;
   async function escape() {
     calm = 1; doors.front.locked = true; doors.back.locked = false; W.tarp.visible = W.tarp.col.on = W.keys.visible = false; torchOn = true; inCar = false; SND.door(); SND.thud(0.5); think(T.dcall); setTask(T.t11); let dead = false, won = false; const t0 = time;
-    chase = { on: false, trail: [], v: (S.dale ? 3.4 : 3.1) - Math.min(0.8, falls * 0.25), // her yakalanışta biraz yavaşlar
+    chase = { on: false, trail: [], v: (S.dale ? 3.85 : 3.6) - Math.min(1.1, falls * 0.35), // her yakalanışta biraz yavaşlar
       hit: () => dead = true };
     until(() => dead || W.zone(pl) === 'shop' || pl.z > 3 || inCar || time - t0 > 22).then(() => { if (dead || !chase) return; const z = W.zone(pl); man.at(0, -8.5); man.reach = 0.9; chase.on = true; chase.trail = z === 'store' ? [[0, -6], [1.6, -6]].concat(pl.z < -7.3 ? [[3, -6.2], [5.1, -6.9], [5, -7.9]] : []) : z === 'wc' ? [[0, -6], [-1.6, -6]] : [[0, -6], [0, -3.6]]; SND.sting(); fear = 0.6; });
     (async () => { await U('door_front', T.unlock, 1.2); if (dead) return; doors.front.locked = false; SND.click(); await useCar(); if (dead) return;
