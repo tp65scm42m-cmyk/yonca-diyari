@@ -32,7 +32,7 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 - Kaynağı açmak: `SIFRE='…' node kampus2/paket.mjs ac` (dosyalar `kampus2/kaynak/` içine çıkar, git'e girmez)
 - Değişiklikten sonra kilitlemek: `SIFRE='…' node kampus2/paket.mjs kilitle` (`?v=` sürümü kendiliğinden değişir)
 
-# Merget
+# Marget's Storys
 
 `merget/` klasöründeki birinci şahıs 3D korku oyunu. Dil: İngilizce (varsayılan) ve Türkçe. `main` dalına alınınca adresi: https://tp65scm42m-cmyk.github.io/yonca-diyari/merget/
 
@@ -41,6 +41,7 @@ Bir dosyayı değiştirince `kampus/index.html` içindeki `?v=` sayısını art�
 - `js/world.js`: benzinlik, orman, ışıklar ve araçlar
 - `js/people.js`: gerçekçi insan modellerini yükler, yürütür ve konuşturur
 - `js/game.js`: kontroller, 1. gecenin görevleri, bütün korkutmalar (`SC`), avlanma (`hunt`) ve görüntü
+- `js/market.js`: market: müşteriler, raflar, kasa, para üstü ve müşteri konuşmaları (hikâye ipuçları)
 - `js/nights.js`: 2-5. geceler. Her gecenin korkusu başka: 2 hayalet (ışık tut), 3 mankenler (gözünü ayırma), 4 Arayan (ses çıkarma), 5 döngü (kendinden kaç)
 - `assets/`: insan modelleri ve dokular; `tools/` içindeki betiklerle üretildi (`people.py` karakter tarifleri)
 

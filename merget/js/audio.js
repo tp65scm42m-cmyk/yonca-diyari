@@ -41,6 +41,7 @@ const SND = (() => {
     step(out) { hiss(0.12, 0.09, out ? 900 : 420); },
     bell() { tone(1320, 0.12, 0.6); tone(1056, 0.12, 0.9, 'sine', 1056, 0.16); },
     door() { tone(140, 0.05, 0.5, 'sawtooth', 210); hiss(0.1, 0.15, 500, 'lowpass', 0.4); },
+    beep() { tone(1760, 0.09, 0.09, 'square'); }, ding() { tone(2093, 0.12, 0.9); tone(4186, 0.04, 0.5); }, drawer() { tone(1568, 0.1, 0.5); tone(2093, 0.1, 0.6, 'sine', 2093, 0.08); hiss(0.25, 0.18, 1200, 'bandpass', 0.12); this.thud(0.3); },
     click() { hiss(0.2, 0.04, 2500, 'highpass'); }, msg() { tone(880, 0.08, 0.12, 'square'); tone(1175, 0.08, 0.16, 'square', 1175, 0.13); },
     thud(v = 0.6) { tone(80, v, 0.3, 'sine', 35); hiss(v * 0.5, 0.2, 300); },
     pour() { hiss(0.12, 1.2, 1800, 'bandpass'); }, rustle() { hiss(0.15, 0.25, 2200, 'bandpass'); },

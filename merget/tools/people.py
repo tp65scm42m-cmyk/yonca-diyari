@@ -1,6 +1,6 @@
 """Karakter tarifleri: vücut, yüz, saç, kıyafet, renk."""
-def macro(g, age, muscle='averagemuscle', weight='averageweight', w=1):
-    return {f'macrodetails/caucasian-{g}-{age}': w, f'macrodetails/universal-{g}-{age}-{muscle}-{weight}': w}
+def macro(g, age, muscle='averagemuscle', weight='averageweight', w=1, race='caucasian'):
+    return {f'macrodetails/{race}-{g}-{age}': w, f'macrodetails/universal-{g}-{age}-{muscle}-{weight}': w}
 def mix(*ds):
     r = {}
     for d in ds:
@@ -33,6 +33,12 @@ def PEOPLE(tint, tex, clothes, Image, F, np):
             size=1, outfit='female_casualsuit01', img=grime(outfit('female_casualsuit01', (140, 34, 28), (100, 104, 116)), .45), shoes='shoes04', hair='ponytail01', haircol=(104, 52, 32), brow='eyebrow004', eyes='blackbrown', teeth='teeth_base', holes=.3, skin='skin_young_caucasian_female', skinfx=veins(.3, (170, 172, 172), 7, 90)),
         'merget': dict(shape=mix(macro('female', 'young', weight='averageweight', w=.7), macro('female', 'young', weight='minweight', w=.3), {'head/head-oval': .5, 'nose/nose-scale-horiz-decr': .3, 'mouth/mouth-scale-horiz-incr': .2, EX + 'eyebrows-left-inner-up': .3, EX + 'eyebrows-right-inner-up': .3}, lr('eyes/l-eye-scale-incr', .35)),
             size=1, outfit='female_casualsuit01', img=outfit('female_casualsuit01', (168, 44, 36), (120, 125, 140)), shoes='shoes04', hair='ponytail01', haircol=(120, 62, 38), brow='eyebrow004', eyes='brown', skin='skin_young_caucasian_female'),
+        'nora': dict(shape=mix(macro('female', 'old', w=.45), macro('female', 'young', weight='maxweight', w=.2), macro('female', 'young', w=.35), {'head/head-fat-incr': .2, 'nose/nose-scale-horiz-incr': .15}, lr('eyes/l-eye-bag-incr', .55)),
+            size=.99, outfit='female_casualsuit01', img=grime(outfit('female_casualsuit01', (92, 158, 160), (150, 156, 170)), .15), shoes='shoes04', hair='bob01', haircol=(126, 104, 84), brow='eyebrow004', eyes='green', skin='skin_middleage_caucasian_female'),
+        'earl': dict(shape=mix(macro('male', 'old', weight='maxweight', w=.3, race='african'), macro('male', 'young', weight='maxweight', w=.3, race='african'), macro('male', 'old', w=.4, race='african'), {'head/head-square': .3, 'neck/neck-double-incr': .3}, lr('eyes/l-eye-bag-incr', .4)),
+            size=1.04, outfit='male_worksuit01', img=grime(tint(tex('outfit_male_worksuit01.jpg'), (150, 112, 74), .75), .4), shoes='shoes01', hair='short01', haircol=(120, 116, 110), brow='eyebrow008', eyes='brown', skin='skin_old_african_male'),
+        'milo': dict(shape=mix(macro('male', 'young', weight='minweight', w=.5, race='asian'), macro('male', 'young', w=.5, race='asian'), {'head/head-oval': .4, EX + 'eyebrows-left-inner-up': .2, EX + 'eyebrows-right-inner-up': .2}),
+            size=1.0, outfit='male_casualsuit04', img=grime(tex('outfit_male_casualsuit04.jpg'), .1), shoes='shoes02', hair='short01', haircol=(34, 30, 32), brow='eyebrow006', eyes='brown', skin='skin_young_asian_male'),
         'hank': dict(shape=mix(macro('male', 'old', weight='maxweight', w=.42), macro('male', 'old', w=.2), macro('male', 'young', weight='maxweight', w=.38), {'head/head-square': .5, 'head/head-fat-incr': .3, 'nose/nose-scale-horiz-incr': .5, 'nose/nose-volume-incr': .4, 'nose/nose-hump-incr': .4, 'neck/neck-double-incr': .5, 'chin/chin-width-incr': .4}, lr('eyes/l-eye-bag-incr', .5)),
             size=1.01, outfit='male_casualsuit05', img=grime(tex('outfit_male_casualsuit05.jpg'), .35), shoes='shoes01', hair='short04', haircol=(150, 142, 132), brow='eyebrow008', eyes='lightblue', skin='skin_old_caucasian_male'),
         'dale': dict(shape=mix(macro('male', 'young', weight='minweight', w=.35), macro('male', 'young', w=.35), macro('male', 'old', weight='minweight', w=.3), {'head/head-scale-vert-incr': .3, 'head/head-triangular': .35, 'nose/nose-scale-vert-incr': .3, 'nose/nose-curve-convex': .4, 'chin/chin-prominent-incr': .3, 'mouth/mouth-scale-horiz-incr': .4, EX + 'mouth-corner-puller': .55}, lr('eyes/l-eye-bag-incr', .6), lr('cheek/l-cheek-volume-decr', .5), lr('cheek/l-cheek-bones-incr', .4)),
