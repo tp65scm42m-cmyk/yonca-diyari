@@ -7,6 +7,7 @@ const T = {
   keysPC: ['WASD move · Shift run · C sneak · Mouse look · E use (hold) · F flashlight · T phone · Esc pause', 'WASD yürü · Shift koş · C sessiz yürü · Fare bak · E kullan (basılı tut) · F fener · T telefon · Esc duraklat'],
   keysTouch: ['Left thumb: move (a little to sneak, far to run). Right thumb: look around. Hold the button to use things.', 'Sol başparmak: yürü (az itersen sessiz, sonuna kadar itersen koşar). Sağ başparmak: etrafa bak. Eşyalar için düğmeyi basılı tut.'],
   paused: ['Paused', 'Durakladı'], sens: ['Look speed', 'Bakış hızı'], vol: ['Volume', 'Ses'], light: ['Light', 'Fener'], phone: ['Phone', 'Telefon'],
+  voice2: ['Voices', 'Konuşma sesi'], ai: ['Character voices are AI-generated. Sound effects: Pixabay.', 'Karakter sesleri yapay zekâyla üretildi. Ses efektleri: Pixabay.'],
   noMsg: ['No messages yet.', 'Henüz mesaj yok.'], close: ['Close', 'Kapat'], leave: ['Step away', 'Ekrandan çık'],
   retry: ['Try again', 'Tekrar dene'],
   cams: [['SHOP', 'DÜKKÂN'], ['PUMPS', 'POMPALAR'], ['BACK YARD', 'ARKA BAHÇE'], ['STORAGE', 'DEPO']],
