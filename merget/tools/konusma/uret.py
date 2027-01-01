@@ -1,4 +1,4 @@
-import sys,re,json,hashlib,os,subprocess; sys.path.insert(0,'/tmp/claude-0/s/162188586955/scratchpad/tts')
+import sys,re,json,hashlib,os,subprocess; sys.path.insert(0,'/tmp/ses/tts')
 from tts import *
 part,tot=int(sys.argv[1]),int(sys.argv[2]); R=json.load(open('satir.json')); os.makedirs('ses',exist_ok=True)
 CAST={'me':(3,1.0),'nora':(4,.95),'milo':(8,1.08),'earl':(6,.93),'hank':(9,.92),'dale':(7,.98),'radio':(5,1.1),'ruth':(2,1.05),'you':(3,.86),'june':(1,.8),'ellen':(0,1.05),'mq4':(4,.8),'caller':(9,.75)}

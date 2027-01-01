@@ -9,13 +9,14 @@ def h(t):
     a,b=0x811c9dc5,0x1b873593
     for c in t.encode(): a=((a^c)*0x01000193)&0xffffffff; b=((b^c)*0x85ebca6b)&0xffffffff
     return b36(a)+b36(b)
+D=dict(en=os.environ.get('EN','ses2'),tr='ses2')
 R=json.load(open('satir.json')); O='/home/user/yonca-diyari/merget/assets/konus/'; os.makedirs(O,exist_ok=True); yok=0
 for L in('en','tr'):
     for g in range(6):
         H,B={},b''
         for r in R:
             if r['g']!=g: continue
-            f=f'ses/{L}_{key(r)}.mp3'
+            f=f'{D[L]}/{L}_{key(r)}.mp3'
             if not os.path.exists(f): yok+=1; continue
             d=open(f,'rb').read(); k=h(r['who']+'|'+re.sub(r'^"|"$','',r['en'])); 
             if k in H: continue

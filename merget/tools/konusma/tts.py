@@ -1,7 +1,7 @@
 import sys,json,glob,importlib.util,numpy as np,onnxruntime as ort
-sys.path.insert(0,glob.glob('/tmp/claude-0/s/162188586955/scratchpad/tts/v/lib/python3*/site-packages')[0])
+sys.path.insert(0,glob.glob('/tmp/ses/tts/v/lib/python3*/site-packages')[0])
 from supertonic.core import Supertonic,UnicodeProcessor,Style
-M='/tmp/claude-0/s/162188586955/scratchpad/tts/m/'
+M='/tmp/ses/tts/m/'
 def engine(th=1):
     o=ort.SessionOptions(); o.intra_op_num_threads=th; o.inter_op_num_threads=1
     S=lambda f:ort.InferenceSession(M+f,o,providers=['CPUExecutionProvider'])
