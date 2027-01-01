@@ -142,10 +142,11 @@ const W = (() => {
   function tickDoors(dt, who) { for (const k in doors) { const d = doors[k], near = !d.locked && who.some(p => !(p.y > 2) && Math.hypot(p.x - d.cx, p.z - d.cz) < 1.35) ? 1 : 0; if (near && !d.want && d.open < 0.1) { d.slow = d.force > 0 && Math.hypot(who[0].x - d.cx, who[0].z - d.cz) > 1.5; k === 'front' ? SND.bell() : SND.door(d.slow); } d.want = near; d.open += Math.sign(near - d.open) * Math.min(Math.abs(near - d.open), dt * (d.slow && who[0] && Math.hypot(who[0].x - d.cx, who[0].z - d.cz) > 1.5 ? 0.55 : 3.2)); if (d.was !== d.open) { d.was = d.open; for (const n in sun) if (n !== 'out') sun[n].shadow.needsUpdate = true; } d.p.rotation.y = d.ry + d.open * 1.5 * (k === 'store' ? 1 : -1) * (k === 'hall' || k === 'back' ? -1 : 1); d.c.on = d.open < 0.35; } }
 
   /* ---- insanlar: js/people.js ---- */
-  const ppl = {}; for (const n of ['man', 'hank', 'dale', 'merget', 'nora', 'earl', 'milo']) { ppl[n] = People.make(scene, n); waits.push(ppl[n].ready); }
+  const STYLE = { hank: { lean: 0.09, swing: 0.6, bounce: 0.6, smile: -0.1 }, earl: { lean: 0.05, swing: 0.75, bounce: 1.3 }, nora: { lean: -0.01, swing: 0.8, bounce: 0.7, smile: 0.35 }, milo: { lean: 0.02, swing: 1.35, bounce: 1.7, smile: 0.25 }, dale: { swing: 0.9, smile: 0.7 }, man: { blink: 0 } };
+  const ppl = {}; for (const n of ['man', 'hank', 'dale', 'merget', 'nora', 'earl', 'milo']) { ppl[n] = People.make(scene, n, { style: STYLE[n] }); waits.push(ppl[n].ready); }
   const plastic = m => { if (/hair|eyebrows|eyelashes/.test(m.name)) m.visible = false; if (/skin|eye$/.test(m.name)) { m.map = null; m.color.set(0xcfc3b2); m.roughness = 0.32; } else m.color.set(0xb8b0a4); return m; };
   const dark = m => { if (m.name === 'eye') { m.map = null; m.color.set(0x000000); m.roughness = 0.05; } return m; };
-  const extra = { june: [], caller: [{ scale: 1.2 }], dop: [{ skin: dark }] }; ['dale', 'merget', 'hank', 'june', 'dale', 'merget'].forEach((of, i) => extra['mq' + i] = [{ of, skin: plastic }]);
+  const extra = { june: [{ style: { blink: 0 } }], caller: [{ scale: 1.2, style: { blink: 0 } }], dop: [{ skin: dark, style: { blink: 0, smile: 0.5 } }] }; ['dale', 'merget', 'hank', 'june', 'dale', 'merget'].forEach((of, i) => extra['mq' + i] = [{ of, skin: plastic }]);
   for (const n in extra) { ppl[n] = People.make(scene, n, ...extra[n]); waits.push(ppl[n].ready); }
   /* ---- gecelere özel eşyalar ---- */
   const it = {}, hide = (n, m) => { m.visible = false; it[n] = m; return m; }, grp = (n, f) => { const g = new THREE.Group(); f(g); scene.add(g); return hide(n, g); };

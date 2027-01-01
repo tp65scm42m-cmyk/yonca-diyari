@@ -30,7 +30,26 @@ const SND = (() => {
   function clip(n, v, rate = 1, cut = 0) { const b = CL[n]; if (!ac || !b) return false; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; q.playbackRate.value = rate; g.gain.value = v; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; q.connect(f).connect(g); } else q.connect(g); g.connect(out); q.start(); return true; }
   const rr = (a, b) => a + Math.random() * (b - a);
   function yell(v) { const L = FILES.filter(f => f[0] === 'c' && f !== lastS && CL[f]); if (!L.length) return false; if (ac.currentTime - atS < 0.35) return true; const f = L[Math.random() * L.length | 0]; lastS = f; atS = ac.currentTime; return clip(f, v, pitch * rr(0.93, 1.08)); }
+  /* konuşmalar: dil ve gece başına bir paket (assets/konus). Her karakterin sesi ayrı; yapay zekâyla üretildi, metin değişirse o satır sessiz kalır. */
+  const VP = {}, hash = t => { let a = 0x811c9dc5, b = 0x1b873593; for (const c of new TextEncoder().encode(t)) { a = Math.imul(a ^ c, 0x01000193) >>> 0; b = Math.imul(b ^ c, 0x85ebca6b) >>> 0; } return a.toString(36) + b.toString(36); };
+  let vx = null, vn = 0, an = null, vol2 = +(STORE.getItem('merget.voice') ?? 1); const ad = new Uint8Array(256);
+  const pack = n => VP[n] ??= fetch(`assets/konus/${n}.bin`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const k = new DataView(b).getUint32(0, true); return { b, o: 4 + k, H: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, k))) }; }).catch(() => { delete VP[n]; return null; });
+  let vl = 'en', vg = 1;
   const api = {
+    /* o gecenin konuşmaları arkada iner */
+    voices(lang, night) { const o = vl; vl = lang; vg = night || vg; if (o !== vl) for (const k in VP) delete VP[k]; pack(vl + 0); pack(vl + vg); },
+    get voiceVol() { return vol2; }, set voiceVol(v) { vol2 = v; STORE.setItem('merget.voice', v); },
+    /* söyler ve süresini döndürür (ses yoksa 0) */
+    async speak(who, en, { v = 1, rate = 1, pan = 0 } = {}) {
+      const my = ++vn; this.hush(); if (!ac || !vol2) return 0; const h = hash(who + '|' + en), P = (await Promise.all([pack(vl + vg), pack(vl + 0)])).find(p => p?.H[h]); if (!P || my !== vn) return 0;
+      const [o, l] = P.H[h], b = await new Promise((r, j) => ac.decodeAudioData(P.b.slice(P.o + o, P.o + o + l), r, j)).catch(() => null); if (!b || my !== vn) return 0;
+      const q = ac.createBufferSource(), g = ac.createGain(); if (!an) { an = ac.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.45; an.connect(out); } q.buffer = b; q.playbackRate.value = rate; g.gain.value = 1.05 * v * vol2; let n = q.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(an); q.start(); vx = { q, g, end: ac.currentTime + b.duration / rate, v }; q.onended = () => { if (vx?.q === q) vx = null; }; return b.duration / rate;
+    },
+    hush() { if (vx) { const x = vx; vx = null; x.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); x.q.stop(ac.currentTime + 0.2); } },
+    shut() { vn++; this.hush(); }, get speaking() { return !!vx; },
+    /* ağız açıklığı ve yuvarlaklığı, çalan sesten */
+    get mouth() { if (!vx || !an) return undefined; an.getByteTimeDomainData(ad); let e = 0; for (const a of ad) e += (a - 128) ** 2; return Math.min(1, (Math.sqrt(e / 256) / 128 / (1.05 * vx.v * vol2 + 0.01) / 0.17) ** 0.8); },
+    get round() { if (!vx || !an) return undefined; an.getByteFrequencyData(ad); let a = 1, b = 1; for (let i = 2; i < 9; i++) a += ad[i]; for (let i = 14; i < 40; i++) b += ad[i]; return Math.max(0, Math.min(1, a / 7 / (b / 26) - 1)); },
     set pitch(v) { pitch = v; }, set night(n) { deep = 1.04 - n * 0.045; if (bed) bed.playbackRate.value = deep; }, /* her gece uğultu biraz daha kalın */ get clips() { return Object.keys(CL).length; },
     /* tek adım: kayıttaki 10 adımdan biri; pan -1 sol, 1 sağ */
     foot(v = 0.4, rate = 1, pan = 0, cut = 0) { const b = CL.adim; if (!ac) return; if (!b) return hiss(v * 0.5, 0.08, 340); let i; do i = Math.random() * 10 | 0; while (i === lastF); lastF = i; const q = ac.createBufferSource(), g = ac.createGain(); let n = q; q.buffer = b; q.playbackRate.value = rate * rr(0.94, 1.07); g.gain.value = v * 1.9 * rr(0.8, 1.1); if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; n = n.connect(f); } n = n.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; n = n.connect(p); } n.connect(out); q.start(0, i * 0.45, 0.44); },
@@ -51,7 +70,7 @@ const SND = (() => {
       for (const h of [1, 1.035, 1.49]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(420 * h * k, n); o.frequency.exponentialRampToValueAtTime(1080 * h * k, n + 0.09); o.frequency.linearRampToValueAtTime(900 * h * k, n + d * 0.6); o.frequency.exponentialRampToValueAtTime(330 * h * k, n + d); fg.connect(o.frequency); F.forEach(b => o.connect(b)); o.start(n); o.stop(n + d + 0.1); }
       const s = src(), ng = ac.createGain(); ng.gain.value = 0.5; s.connect(ng); F.forEach(b => ng.connect(b)); s.start(n, Math.random(), d + 0.1); },
     boom() { tone(150, 1, 0.5, 'sine', 30); tone(320, 0.55, 0.14, 'triangle', 90); hiss(1.3, 0.12, 5200); hiss(0.7, 0.5, 900); },
-    hit() { this.hold(); this.hangup(); const k = clip(Math.random() < 0.6 ? 'vurus1' : 'vurus2', 0.8, rr(0.9, 1.08)); if (yell(0.92)) { k || this.boom(); tone(150, 0.6, 0.5, 'sine', 30); return; } this.boom(); this.shriek(1.1 + Math.random() * 0.4, 1 + Math.random() * 0.5); }, ringing() { tone(3900, 0.022, 3.2, 'sine', 3860); },
+    hit() { this.shut(); this.hold(); this.hangup(); const k = clip(Math.random() < 0.6 ? 'vurus1' : 'vurus2', 0.8, rr(0.9, 1.08)); if (yell(0.92)) { k || this.boom(); tone(150, 0.6, 0.5, 'sine', 30); return; } this.boom(); this.shriek(1.1 + Math.random() * 0.4, 1 + Math.random() * 0.5); }, ringing() { tone(3900, 0.022, 3.2, 'sine', 3860); },
     crack(n = 5, v = 0.5) { for (let i = 0; i < n; i++) { const a = i * 0.07 + Math.random() * 0.05; hiss(v, 0.03, 1900 + Math.random() * 1800, 'bandpass', a); tone(190 + Math.random() * 90, v * 0.5, 0.03, 'square', 80, a); } },
     croak(v = 0.35, d = 1.6) { for (let i = 0; i < d * 19; i++) tone(74 + Math.random() * 16, v, 0.035, 'sawtooth', 48, i / 19 + Math.random() * 0.015); hiss(v * 0.4, d, 500, 'bandpass'); },
     howl() { for (const h of [92, 97, 184, 277]) tone(h * 1.6, 0.26, 1.7, 'sawtooth', h * 0.7); for (let i = 0; i < 26; i++) tone(120, 0.3, 0.03, 'square', 60, i * 0.05); hiss(0.9, 1.3, 1200); tone(50, 0.9, 1, 'sine', 24); },
